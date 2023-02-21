@@ -1,4 +1,4 @@
-Welcome to the hoaXed wiki!
+Hello, welcome to the hoaXed wiki!
 
 hoaXed, or Hoax Edition: a learning app for eXist-db, is a companion application for the 2022 NEH Institute "Advanced digital editing: modeling the text and making the edition". Lecture notes, tutorials, and other materials can be found on the [Institute materials site](https://pittsburgh-neh-institute.github.io/Institute-Materials-2020/)
 
