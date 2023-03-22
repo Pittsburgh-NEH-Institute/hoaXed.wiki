@@ -16,9 +16,18 @@ Once you’re sure that your sync is set up correctly, you can open a `zsh` or `
 
 <img width="1428" alt="image" src="https://user-images.githubusercontent.com/22054638/226956943-227f3fd3-1d5d-4334-b9e6-ea69aea316ea.png">
 
+### Adding data
 
+If you're ready to make an edition, you probably already have your data living somewhere else on your filesystem. The best way to move it over is to simply copy it. We'll create some directories and copy the files over using the shell terminal you just opened.
 
- discuss data directory structure
-- add files and rebuild (or edit files in VSCode directly)
-- add icon.png
-- rebuild and reinstall after icon.png is added
+#### A note on copying data
+
+In our experience, we found inconsistencies and errors in our data while creating the app that required us to edit a dataset we hoped would be stable. You may find your XML modeling doesn't quite suit your research questions as well as you thought it would, and that may require changes to your markup that result in significant changes to the data. Pick one data set to become the single source of truth and make changes only to that data directory (either the original or the app data). If you find a need to maintain both directories, mirror the changes by copying and writing over the secondary directory each time you make a change. Consistency and documentation are key!
+
+1. Change to the `data` directory with `cd data`
+1. Make a new directory using `mkdir your-directory-name`. We used `hoax_xml` for our main data.
+1. Change to the directory you just created with `cd your-directory-name`. In our case that command looks like `cd hoax_xml`
+1. Now we can use `cp`, the copy command, to copy our data from the directory it currently lives in. For us that looks like: `cp ~/Desktop/pr-app/data/hoax_xml/*.xml .`
+> _The formatting for `cp` is `cp source-path destination-path`. In this case the destination is the current directory, so we just use a dot to represent that._
+
+We return to the `data` directory and repeat the same steps for our `aux_xml` and `schemas` directories.
