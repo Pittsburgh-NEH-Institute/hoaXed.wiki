@@ -30,4 +30,16 @@ In our experience, we found inconsistencies and errors in our data while creatin
 1. Now we can use `cp`, the copy command, to copy our data from the directory it currently lives in. For us that looks like: `cp ~/Desktop/pr-app/data/hoax_xml/*.xml .`
 > _The formatting for `cp` is `cp source-path destination-path`. In this case the destination is the current directory, so we just use a dot to represent that._
 
-We return to the `data` directory and repeat the same steps for our `aux_xml` and `schemas` directories.
+We return to the `data` directory and repeat the same steps for our `aux_xml` and `schemas` directories. If your schemas were not previously in a separate directory and you have associated them to your files, you do need to edit file associations. If you're doing this at scale, it might be worthwhile to complete this step before adding the data to the application.
+
+You may want to open the data files in the eXist-db editor eXide (accessible from the Dashboard at localhost:8080) to check that things look correct! If you're using non-standard character encoding, this is the right time to start troubleshooting.
+
+# Dashboard icons
+
+This is an undocumented feature of eXist-db to our knowledge, so we're covering it early! If you would like a custom icon in the eXist-db Dashboard, add a file called `icon.png` to your root directory, rebuild, and reinstall the application. You can see an example of the default icon (left) and custom icon (right) below.
+
+<img width="433" alt="image" src="https://user-images.githubusercontent.com/22054638/226975169-02c9ebef-0b4c-49a4-986f-7765185ed9c1.png">
+
+# Review
+
+In this section, we introduced “separation of concerns” to highlight the importance of consistent data management. We also highlighted that even great data can reveal its limitations during the development process, along with strategies for maintaining a stable and usable dataset. Finally, we covered Dashboard icons and how to add one to your application.
