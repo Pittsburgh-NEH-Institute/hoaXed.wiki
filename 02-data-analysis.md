@@ -2,7 +2,7 @@
 
 - what is exploratory data analysis?
 - cover namespace and global variables first
-- XQuery concepts: for loops, functions, bang operator
+- XQuery concepts: for loops, variables, bang operator
 
 ```
 xquery version "3.1";
