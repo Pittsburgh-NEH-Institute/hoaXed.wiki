@@ -1,7 +1,7 @@
 # Notes
 
 - what is exploratory data analysis?
-- cover namespace and global variables first
+- cover namespace and global variables first (notice in the commit history how we change these! now is the time to get consistent about your conventions)
 - XQuery concepts: for loops, variables, bang operator
 
 ```
