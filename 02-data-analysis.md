@@ -12,7 +12,7 @@ You can find the research goals, non-goals, and edition goals for the laboratory
 
 XQuery is a query language for XML data. Other programming and database query languages can be used, but are not as effective at dealing with structured text (and especially mixed content, where structured and unstructured text coexist).
 
-## Namespaces and global variables
+## Namespaces
 
 You're likely already familiar with namespaces from your XML encoding, but here's a refresher from _XQuery for Humanists_:
 > Briefly put, namespaces classify XML elements and attributes as belonging to distinct markup vocabularies. In practical terms, namespaces help you to avoid ambiguity in your markup (46).
@@ -22,6 +22,7 @@ We highly recommend reading chapter 3.4, “XML Gotchas” early in your develop
 In this tutorial, we use the following namespaces. You may notice in our commit history that some of these have changed. It can be challenging to remember and become consistent with namespaces, especially early in a project. We recommend keeping central documentation somewhere, to ensure your choices and changes are kept up to date. 
 
 ```
+xquery version "3.1";
 (:==========
 Declare namespaces
 ===========:)
@@ -33,8 +34,27 @@ declare namespace html="http://www.w3.org/1999/xhtml";
 ```
 ## Global Variables
 
-- cover namespace and global variables first (notice in the commit history how we change these! now is the time to get consistent about your conventions)
-- XQuery concepts: for loops, variables, bang operator
+(:==========
+Declare global variables to path
+==========:)
+declare variable $exist:root as xs:string := 
+    request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string := 
+    request:get-parameter("exist:controller", "/hoaXed");
+declare variable $path-to-data as xs:string := 
+    $exist:root || $exist:controller || '/data';
+(:==========
+
+Global variables help us construct a path to the data, navigating the tree of the database no matter whether the app is installed on our personal computers, a server, or the computer of a random user you distribute to in the future. Those variables like `$exist:root` and `$exist:controller` are predefined by eXist-db, but when we declare the variables and provide a path for them to map to, it can help us construct a path to our app's data. You can read more about this in on page 200 of Siegel and Retter's book _eXist_.
+
+These aren't concepts you need to memorize or know well yet. The important pieces here can be summarized as such:
+1. `$exist:root` defines the root directory of the database, so that no matter whose database we're in, our app will work.
+1. `$exist:controller` defines the app name. In this case, it's `/hoaXed`.
+1. `$path-to-data` concatenates those other variables together with the extra path step `/data`.
+
+# Introduce FLWOR
+
+## Retrieve data with for loop
 
 ```
 xquery version "3.1";
@@ -67,6 +87,8 @@ for $article in $articles
 
 return $article//tei:titleStmt/tei:title ! fn:string(.)
 ```
+The for loop
+
 then
 ```
 (:==========
