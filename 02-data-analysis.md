@@ -37,6 +37,7 @@ declare namespace m = "http://www.obdurodon.org/model";
 declare namespace tei = "http://www.tei-c.org/ns/1.0";
 declare namespace html="http://www.w3.org/1999/xhtml";
 ```
+
 ## Global Variables
 
 Global variables help us construct a path to the data, navigating the tree of the database no matter whether the app is installed on our personal computers, a server, or the computer of a random user you distribute to in the future. Those variables like `$exist:root` and `$exist:controller` are predefined by eXist-db, but when we declare the variables and provide a value for them to map to (in this case, a text string), it can help us construct a path to our app's data. You can read more about this in on page 200 of Siegel and Retter's book _eXist_.
@@ -66,6 +67,7 @@ These aren't concepts you need to memorize or know well yet. The important piece
 
 
 Next, paste in these variables:
+
 ```
 (:==========
 Declare variable
@@ -75,12 +77,12 @@ declare variable $articles-coll as document-node()+
 declare variable $articles as element(tei:TEI)+ 
     := $articles-coll/tei:TEI;
 ```
+
 We defined the first variable, `$articles-coll` as a collection of document nodes using the `collection()` function (more on functions later on), and then we defined `$articles` by taking another step from the document node using XPath to reach each article's root element, which we know is `tei:TEI` (an element called TEI in the tei namespace, which we declared above). 
 
 The dollar sign (`$`) means it's a variable. By writing `as document-node()` or `as element()` we define the type of data that should be assigned to the variable. The plus sign (`+`) means we know there's more than one element in the group. 
 
 The “nickname” in this case is `$article`, but the word “article“ isn't meaningful to the database. That word is meaningful to us, it helps us remember to what we are referring. In its place, we could use `$docs` instead, or something less useful to us like `$foo`. The important thing is that we wrote it between `declare variable` and the `:=` symbol. `:=` doesn't have an official name, so _XQuery for Humanists_ calls it a “variable binding symbol”. In some other languages, like Python, it's called a “walrus operator” because it looks like a walrus. It's not technically an operator in XQuery, so in this tutorial we propose “walrus symbol” will do.
-
 
 Before moving on from this section, play around with removing and replacing elements of the syntax in `titles.xql` to produce different error messages. When you execute the file using the View > Command Palette tool, notice the kinds of error messages you get. By reading the error messages, you can begin to practice for debugging your own code. Data types, syntax, and cardinality errors are the most common for beginners!
 
@@ -99,8 +101,8 @@ Let's try returning something for every article in our group of articles
 for $article in $articles
 
 return 1
-
 ```
+
 A new way to declare a variable! Instead of using the walrus symbol and declare variable, we let the `for` loop define it for us. If we wanted to read it out loud, we might say, “for every item in the variable $articles, assign it to a variable called $article and then return the number 1”. Kind of a weird thing to do, right? How many ”1”s are we going to get from this? Why?
 
 Try executing this in your VSCode. Did you get what you expected?
@@ -156,9 +158,11 @@ for $article in $articles
 
 return $article//tei:titleStmt/tei:title ! fn:string(.)
 ```
+
 The for loop
 
 then
+
 ```
 (:==========
 Address each article and output one list element
@@ -168,7 +172,9 @@ Address each article and output one list element
 return $article//tei:titleStmt/tei:title ! fn:string(.)}
 </m:list>
 ```
+
 then
+
 ```
 (:==========
 Address each article, output one list element containing item elements
@@ -183,6 +189,7 @@ Address each article, output one list element containing item elements
 </m:list>
 ```
 then
+
 ```
 (:==========
 Address each article, output one list element containing item elements, which hold title and date elements
