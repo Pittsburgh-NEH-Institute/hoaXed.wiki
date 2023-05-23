@@ -10,7 +10,7 @@ You can find the research goals, non-goals, and edition goals for the laboratory
 
 # Using XQuery for EDA
 
-XQuery is a query language for XML data. Other programming and database query languages can be used, but are not as effective at dealing with structured text (and especially mixed content, where structured and unstructured text coexist).
+XQuery is a query language for XML data. Other programming and database query languages can be used, but are not as effective at dealing with structured text (and especially mixed content, where structured and unstructured text coexist). We'll be building our app using XQuery in eXist-db, but first we need to explore the data we've added to the database to get a better sense of how it‘s organized. This will also be a quick introduction to XQuery 
 
 ## In VSCode …
 
@@ -101,9 +101,30 @@ for $article in $articles
 return 1
 
 ```
-A new way to declare a variable! Instead of using the walrus symbol and declare variable, we let the `for` loop define it for us. If we wanted to read it out loud, we might say, “for every item in the variable $articles, assign a variable $article and then return the number 1”. Kind of a weird thing to do, right? How many ”1”s are we going to get from this? Why?
+A new way to declare a variable! Instead of using the walrus symbol and declare variable, we let the `for` loop define it for us. If we wanted to read it out loud, we might say, “for every item in the variable $articles, assign it to a variable called $article and then return the number 1”. Kind of a weird thing to do, right? How many ”1”s are we going to get from this? Why?
 
-(36)
+Try executing this in your VSCode. Did you get what you expected?
+
+If you got 36, that's right. If not, pause here and do some troubleshooting by checking against the code above, checking your connection to the database, and running after each change you make.
+
+We get 36 ”1”s because there are 36 articles, or to be more precise, there are 36 items assigned to the variable $article. What will happen if we return $article instead?
+
+So this is a good first step: we confirmed that the correct number of documents are in the corpus, and we know how to navigate to them and fetch them using the file path.
+
+We counted them informally, but we can also use a function to count them too.
+
+Let's comment out our `for` loop for now and instead use `count` function. Comments in XQuery look like smiley faces, and they prevent any code inside them from being executed.
+
+```
+(: for $article in $articles 
+return :)
+fn:count($articles)
+```
+
+Notice how we also commented out `return`. You can only use `return` as part of a FLWOR, so your statement must include a `for` or a `let` in order for you to use return. We're actually _only_ using XPath to do this counting.
+
+The `fn:count()` function features a namespace of `fn` but that's not required. We use it in our teaching to help differentiate between functions we get for free with XPath and functions we write. You can find a full list of XPath and XQuery [functions and operators from the W3C](https://www.w3.org/TR/xpath-functions-31/).
+
 
 xquery version "3.1";
 (:==========
