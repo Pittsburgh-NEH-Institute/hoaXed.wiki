@@ -115,7 +115,11 @@ So this is a good first step: we confirmed that the correct number of documents 
 
 We counted them informally, but we can also use a function to count them too.
 
-Let's comment out our `for` loop for now and instead use `count` function. Comments in XQuery look like smiley faces, and they prevent any code inside them from being executed.
+## Functions
+
+Functions take input and give output. You can read more about how functions work in “Section 4.4: XPath Functions” on page 63 of _XQuery for Humanists_.
+
+Let's comment out our `for` loop for now and instead use the `count` function. Comments in XQuery look like smiley faces, and they prevent any code inside them from being executed.
 
 ```
 (: for $article in $articles 
@@ -125,7 +129,90 @@ fn:count($articles)
 
 Notice how we also commented out `return`. You can only use `return` as part of a FLWOR, so your statement must include a `for` or a `let` in order for you to use return. We're actually _only_ using XPath to do this counting.
 
-The `fn:count()` function features a namespace of `fn` but that's not required. We use it in our teaching to help differentiate between functions we get for free with XPath and functions we write. You can find a full list of XPath and XQuery [functions and operators from the W3C](https://www.w3.org/TR/xpath-functions-31/).
+The `fn:count()` function is one we get for free with XPath. You can find a full list of XPath and XQuery [functions and operators from the W3C](https://www.w3.org/TR/xpath-functions-31/). It can also be written without its namespace as `count()` as the namespace is not required. You'll notice that _XQuery for Humanists_ uses it to help differentiate between these and functions you will learn to define later on.
+
+## Finding article titles
+
+So far, we've covered variables, for loops, and functions. These XQuery features helped us answer the question: “Do we have the complete data set?”
+
+Next, we can use XQuery to begin exploring one of our [research goals](https://pittsburgh-neh-institute.github.io/Institute-Materials-2020/presentations/day01_session01_keane_research-questions.html): to publish the articles in a way that helps us answer research questions. Titles are going to play an important role later on in navigating these articles. Though we can see in the XML that they have unique IDs, these won‘t really help human readers identify topics or articles that relate to their work.
+
+Let's remove the lines we were just working with, and replace them with this and execute:
+
+```
+for $article in $articles
+
+return $article//tei:titleStmt/tei:title ! fn:string(.)
+```
+
+We can read this in human language as “for every item in the $articles variable, assign a new variable called $article and return the element called `tei:title` (which is a child of element tei:titleStmt, which is a descendant of $article). Then, before giving me the output, make this the input to a function called `string` which will remove the markup and return only a series of strings.”
+
+Honestly that's a mouthful, let's zoom out a little bit.
+
+There are 36 children in $articles. For each one you find, reach down its XML tree and fetch its `tei:title` element. Return the text contained in that element, without its markup.
+
+## The simple map operator (`!`)
+
+The `!` is a special character that applies a function to a sequence. Let's play around with what we wrote above to see why we might want to use this.
+
+```
+for $article in $articles
+
+return fn:string($article//tei:titleStmt/tei:title)
+```
+
+Written this way, we get the same output. That‘s great! But if we want to apply 3 functions to our output, then we‘re nesting functions and it can become confusing. Instead, we use the simple map operator and provide a `.` as input for our function, which denotes the current sequence item, so it will provide the correct input each time the for loop passes over it.
+
+## Adding back some XML
+
+This is an XML database, and we know that eventually we'll want to make this into an HTML list. For now, let's wrap it in an `<m:list>` element as a placeholder. At the top of the XQuery document, you can see that the `m` namespace maps to a URL we defined with `/model` in the path. We will talk more about thinking about and using a model in later stages, but it's good to get in the habit of using namespaces now.
+
+(:==========
+Address each article and output one list element
+==========:)
+<m:list>
+{for $article in $articles
+return $article//tei:titleStmt/tei:title ! fn:string(.)}
+</m:list>
+```
+XML is valid XQuery, so we can just write those elements into the XQuery document without any special functions. Convenient, right? But if we do that, we have to use curly braces `{}` to denote where the executable XQuery begins and ends. Play around with removing the braces. What kind of output will you see?
+
+With the braces, our output looks like one element with one long list of titles inside it. This isn't very easily addressable, or even human readable, and it would be clearer if each title had its own element. Let's try that.
+
+(:==========
+Address each article, output one list element containing item elements
+==========:)
+<m:list>
+{for $article in $articles
+    return 
+        <m:item>
+            {$article//tei:titleStmt/tei:title ! fn:string(.)}
+        </m:item>
+}
+</m:list>
+```
+
+Again, take a few minutes to play around with breaking this code. Read the error messages. If you don't understand why you got a particular error, try googling it. Breaking your code own purpose is a great way to gain experience fixing it.
+
+### Using `let`
+
+We can begin defining variables using `let` next, as we build this title list into something usable in our edition. Let's define the strings we just made as variables, so it's easier to wrap them in XML elements.
+
+```
+(:==========
+Address each article, output one list element containing item elements, which hold title and date elements
+==========:)
+<m:list>
+{for $article in $articles
+    let $title as xs:string := $article//tei:titleStmt/tei:title ! fn:string(.)
+    return
+            <m:title>{$title}</m:title>
+}
+</m:list>
+```
+
+
+
 
 
 xquery version "3.1";
