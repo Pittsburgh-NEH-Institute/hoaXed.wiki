@@ -27,7 +27,7 @@ In this tutorial, we use the following namespaces. You may notice in our commit 
 
 Paste this in your new XQuery file:
 
-```
+```xquery
 xquery version "3.1";
 (:==========
 Declare namespaces
@@ -48,7 +48,7 @@ What are values and variables? Let’s look at _XQuery for Humanists_ on page 86
 
 In order to assign these nicknames, paste this code block below the previous one:
 
-```
+```xquery
 (:==========
 Declare global variables to path
 ==========:)
@@ -68,7 +68,7 @@ These aren’t concepts you need to memorize or know well yet. The important pie
 
 Next, paste in these variables:
 
-```
+```xquery
 (:==========
 Declare variable
 ==========:)
@@ -96,7 +96,7 @@ We recommend Michael Kay’s [https://www.stylusstudio.com/xquery-flwor.html](FL
 
 Let’s try returning something for every article in our group of articles
 
-```
+```xquery
 for $article in $articles
 
 return 1
@@ -120,7 +120,7 @@ Functions take input and give output. You can read more about how functions work
 
 Let’s comment out our `for` loop for now and instead use the `count` function. Comments in XQuery look like smiley faces, and they prevent any code inside them from being executed.
 
-```
+```xquery
 (: for $article in $articles 
 return :)
 fn:count($articles)
@@ -138,7 +138,7 @@ Next, we can use XQuery to begin exploring one of our [research goals](https://p
 
 Let’s remove the lines we were just working with, and replace them with this and execute:
 
-```
+```xquery
 for $article in $articles
 
 return $article//tei:titleStmt/tei:title ! fn:string(.)
@@ -154,7 +154,7 @@ There are 36 children in $articles. For each one you find, reach down its XML tr
 
 The `!` is a special character that applies a function to a sequence. Let’s play around with what we wrote above to see why we might want to use this.
 
-```
+```xquery
 for $article in $articles
 
 return fn:string($article//tei:titleStmt/tei:title)
@@ -166,6 +166,7 @@ Written this way, we get the same output. That’s great! But if we want to appl
 
 This is an XML database, and we know that eventually we’ll want to make this into an HTML list. For now, let’s wrap it in an `<m:list>` element as a placeholder. At the top of the XQuery document, you can see that the `m` namespace maps to a URL we defined with `/model` in the path. We will talk more about thinking about and using a model in later stages, but it’s good to get in the habit of using namespaces now.
 
+```xquery
 (:==========
 Address each article and output one list element
 ==========:)
@@ -178,6 +179,7 @@ XML is valid XQuery, so we can just write those elements into the XQuery documen
 
 With the braces, our output looks like one element with one long list of titles inside it. This isn’t very easily addressable, or even human readable, and it would be clearer if each title had its own element. Let’s try that.
 
+```xquery
 (:==========
 Address each article, output one list element containing item elements
 ==========:)
@@ -197,7 +199,7 @@ Again, take a few minutes to play around with breaking this code. Read the error
 
 We can begin defining variables using `let` next, as we build this title list into something usable in our edition. Let’s define the strings we just made as variables, so it’s easier to wrap them in XML elements.
 
-```
+```xquery
 (:==========
 Address each article, output one list element containing item elements, which hold title and date elements
 ==========:)
@@ -213,7 +215,7 @@ Address each article, output one list element containing item elements, which ho
 
 
 
-
+```xquery
 xquery version "3.1";
 (:==========
 Declare namespaces
