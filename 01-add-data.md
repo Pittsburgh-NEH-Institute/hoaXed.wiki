@@ -12,7 +12,7 @@ If you set `create_directory_structure` to `true` in your properties before you 
 
 ### In VSCode …
 
-Once you’re sure that your sync is set up correctly, you can open a `zsh` or `bash` shell directly in VSCode. You can also work directly in the terminal if that's what you're comfortable with, but check that your sync is established or expect to rebuild and reinstall your app frequently. 
+Once you’re sure that your sync is set up correctly, you can open a `zsh` or `bash` shell directly in VSCode. You can also work directly in the terminal if that’s what you’re comfortable with, but check that your sync is established or expect to rebuild and reinstall your app frequently. 
 
 <img width="1428" alt="image" src="https://user-images.githubusercontent.com/22054638/226956943-227f3fd3-1d5d-4334-b9e6-ea69aea316ea.png">
 
