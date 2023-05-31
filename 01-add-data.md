@@ -40,7 +40,7 @@ To avoid this, pick one data set (either the original or the app data) to become
 
 We return to the `data` directory (`cd ..`) and repeat the same steps for our *aux_xml* and *schemas* directories (adjusting schema-association lines as needed).
 
-You may want to open the data files in the eXist-db editor eXide (accessible from the Dashboard at localhost:8080) to check that things look correct. If you’re using non-standard character encoding, this is the right time to start troubleshooting.
+You may want to open the data files in the eXist-db editor eXide (accessible from the Dashboard at http://localhost:8080) to check that things look correct. If you’re using non-standard character encoding, this is the right time to start troubleshooting.
 
 ## Dashboard icons
 
