@@ -56,3 +56,71 @@ This is an undocumented feature of eXist-db to our knowledge, so we’re coverin
 ## Review
 
 In this section, we introduced “separation of concerns” to highlight the importance of consistent data management. We also highlighted that even great data can reveal its limitations during the development process, along with strategies for maintaining a stable and usable dataset. Finally, we covered Dashboard icons and how to add one to your application.
+
+### Tree view
+
+Below is a hierarchical view of this stage of the app:
+
+```
+.
+├── build
+│   └── hoaXed-0.0.1.xar
+├── build.xml
+├── data
+│   ├── aux_xml
+│   │   ├── persons.xml
+│   │   └── places.xml
+│   ├── hoax_xml
+│   │   ├── ablackghost_johnbull_1838.xml
+│   │   ├── aghost_age_1832.xml
+│   │   ├── aghost_douglasjerrold_1847.xml
+│   │   ├── aghost_thesatirist_1838.xml
+│   │   ├── aghost_weeklytimes_1836.xml
+│   │   ├── aghostaghost_cleaves_1836.xml
+│   │   ├── aghostathull_leader_1852.xml
+│   │   ├── aghostcaught_cabinetnewspaper_1858_edited.xml
+│   │   ├── alltheworld_pennysatirist_1838_edited.xml
+│   │   ├── anewghost_londonreader_1864.xml
+│   │   ├── anotherghost-india_times_1804_edited.xml
+│   │   ├── anotherghost_times_1804_edited.xml
+│   │   ├── anotherghostcase_englishleader_1864_edited.xml
+│   │   ├── anotherstockwellghostcase_leader_1857_edited.xml
+│   │   ├── apomeranianghost_pennysatirist_1844.xml
+│   │   ├── asubstantialghoststory_peoplesadvocate_1875_edited.xml
+│   │   ├── bermondsey_times_1830_edited.xml
+│   │   ├── cocklaneghost_householdwords_1852.xml
+│   │   ├── fatalcatastrophe_morningchronicle_1804_edited.xml
+│   │   ├── ghostbeardevil_pennysatirist_1838_edited.xml
+│   │   ├── ghostcutghost_chambers_1889.xml
+│   │   ├── ghostlaid_bell_1826_edited.xml
+│   │   ├── ghostofhammersmith_morningpost_1804_edited.xml
+│   │   ├── hammersmithghost_times_1804.xml
+│   │   ├── hampsteadghost_weeklytruesun_1836_edited.xml
+│   │   ├── nelsonsghost_leader_1853_edited.xml
+│   │   ├── newhammersmith_bell_1825.xml
+│   │   ├── notdeadornoghost_weeklytimes_1836.xml
+│   │   ├── notwithstanding_times_1804_edited.xml
+│   │   ├── parkghost_times_1804.xml
+│   │   ├── police_times_1838.xml
+│   │   ├── resuscitationofhammersmith_weeklytruesun_1833.xml
+│   │   ├── stjamesparkghost_times_1804.xml
+│   │   ├── theghost_pennysatirist_1838.xml
+│   │   ├── thoughtsonseeingghosts_oddfellow_1841.xml
+│   │   └── tompainesghost_theage_1832_edited.xml
+│   └── schemas
+│       ├── hoax.sch
+│       ├── places.sch
+│       └── tei_hoax.rnc
+├── expath-pkg.xml
+├── icon.png
+├── modules
+│   └── lib.xql
+├── pre-install.xq
+├── properties.txt
+├── repo.xml
+└── tests
+    ├── test-runner.xq
+    └── test-suite.xq
+
+7 directories, 51 files
+```
