@@ -210,71 +210,7 @@ Address each article, output one list element containing item elements, which ho
 </m:list>
 ```
 
-
-
-
-```xquery
-xquery version "3.1";
-(:==========
-Declare namespaces
-===========:)
-declare namespace hoax = "http://obdurodon.org/hoaxed";
-declare namespace m = "http://www.obdurodon.org/model";
-declare namespace tei = "http://www.tei-c.org/ns/1.0";
-declare namespace html="http://www.w3.org/1999/xhtml";
-(:==========
-Declare global variables to path
-==========:)
-declare variable $exist:root as xs:string := 
-    request:get-parameter("exist:root", "xmldb:exist:///db/apps");
-declare variable $exist:controller as xs:string := 
-    request:get-parameter("exist:controller", "/hoaXed");
-declare variable $path-to-data as xs:string := 
-    $exist:root || $exist:controller || '/data';
-
-(:==========
-Declare variable
-==========:)
-declare variable $articles-coll as document-node()+ 
-    := collection($path-to-data || '/hoax_xml');
-declare variable $articles as element(tei:TEI)+ 
-    := $articles-coll/tei:TEI;
-
-for $article in $articles
-
-return $article//tei:titleStmt/tei:title ! fn:string(.)
-```
-
-The for loop
-
-then
-
-```
-(:==========
-Address each article and output one list element
-==========:)
-<m:list>
-{for $article in $articles
-return $article//tei:titleStmt/tei:title ! fn:string(.)}
-</m:list>
-```
-
-then
-
-```
-(:==========
-Address each article, output one list element containing item elements
-==========:)
-<m:list>
-{for $article in $articles
-    return 
-        <m:item>
-            {$article//tei:titleStmt/tei:title ! fn:string(.)}
-        </m:item>
-}
-</m:list>
-```
-then
+Now we have a formula we can copy to write legible, useful variables and return them as model elements. Let's add more:
 
 ```
 (:==========
@@ -292,4 +228,5 @@ Address each article, output one list element containing item elements, which ho
 }
 </m:list>
 ```
-
+## Summary
+With XQuery, we can begin the process of exploratory data analysis with our edition data. If you’re new to XQuery and XPath, this may be a good point to pause and become more familiar with these languages. While we continue to introduce new concepts, patterns, functions, and development concepts in the next tutorials, we will not provide review at each stage. In the next steps, we begin to solidify our data model and transform it into HTML.
