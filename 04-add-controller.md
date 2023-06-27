@@ -86,7 +86,59 @@ else
         </ignore>
 ```
 
+Now that we have this file saved, let's break it down in human language. We declare some variables, some of which are included by default in our eXist-db instance. Others are strings or URIs we fetch or construct using functions. Next, we have an if/then/else statement that evaluates some input and provides some output. If there’s no input (`$exist:resource eq ''`, the controller will redirect the user to `index`, which we will add to the app at a later stage.
 
+If there is an input and it doesn't contain a dot (`(if (not(contains($exist:resource, '.')))`), then we forward the user to a URL we constructed. That URL is {our app's base URL}/modules/{user input}.xql. This means that if we go to our browser and type the full URL plus ‘/titles’, our controller can access and execute the *titles.xql* file we just wrote. Then, it can forward the output of that to the correct file in the ‘views/’ directory by constructing the URL for that as well. All of this happens without the browser changing, so the user should just see a new page.
+
+Let's test it out and see what we get at this URL: (http://localhost:8080/exist/apps/hoaXed/titles)[http://localhost:8080/exist/apps/hoaXed/titles]
+
+<img width="1437" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/05173f22-a0b5-4a00-b5d4-b12f74b968f6">
+
+You should see a blank webpage. If you see an error, read the error carefully and change one thing at a time as you go back through the directions from the stages. Make sure you saved all changes, your VSCode sync is working, and check all steps [TROUBLESHOOTING GUIDE].
+
+If you see a blank webpage, you can use Developer Tools available in most browsers to view the HTML underlying this blank page. As you see in the screenshot above, we have an `html:section` that contains one empty `html:ul`. This isn’t what we wanted, but it does tell us a lot of great information.
+
+First, we are successfully executing all the code we wrote without errors. It may not be working as we wanted, but the pipeline we created using the controller is functioning, because we have an HTML fragment using elements we wrote in our view module. We can confirm the output of the model module *titles.xql* is providing correct output by running it manually in VSCode. With this information, where is there likely to be an issue?
+
+We should check the view. We can tell information is being passed somewhat correctly because the `html:ul` element is generated. We are missing the `html:li` elements completely. Here's the code we wrote in the *titles-to-html.xql* file.
+
+```
+xquery version "3.1";
+(:==========
+Declare namespaces
+===========:)
+declare namespace hoax = "http://www.obdurodon.org/hoaxed";
+declare namespace m = "http://www.obdurodon.org/model";
+declare namespace tei = "http://www.tei-c.org/ns/1.0";
+declare namespace html="http://www.w3.org/1999/xhtml";
+
+(:=====
+the function request:get-data(); is an eXist-specific XQuery
+function that we use to pass data among XQuery scripts via 
+the controller.
+=====:)
+declare variable $data as document-node() := request:get-data();
+
+(:=====
+HTML rendering begins here
+=====:)
+<html:section>
+    <html:ul>{ 
+        for $item in $data/m:item
+        return
+            <html:li>{$item/m:title || ", " || $item/m:date}</html:li>
+    }</html:ul>
+</html:section>
+```
+
+We copied the FLWOR loop directly from the *tmp* file we were using before, where we passed one element into another element using a variable. If you notice, now the $data variable declares this as `document-node()` rather than an element. Basically, we introduced an extra path step that is making our XPath no longer correct. While this kind of mistake is difficult to detect, it is easy to fix. We can either update our XPath, or we can update our variable to pass an element instead of a document node. We picked changing the XPath, because we would prefer to keep these outputs as documents rather than elements or fragments (for API reasons we will learn about later down the road).
+
+So, in the `for $item in $data/m:item` line, we add an extra path step to make it `for $item in $data//m:item`
+
+
+
+
+<img width="847" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/2fd3ee69-24f2-46a4-b86d-51f88c778f9d">
 
 # Notes
 - step 1 is to create view directory and add html section
