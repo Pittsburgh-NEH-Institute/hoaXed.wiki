@@ -1,4 +1,10 @@
+## Recap
+
+
 - Add the forwarding line to controller (find page reference in eXist book)
+```
+<forward url="{concat($exist:controller, '/views/', 'html-template.xql')}"/>
+```
 - create a html-template.xql page in the views directory
 - add HTML pieces we're using, forgo any CSS for now
 - link HTML tutorials worth using
