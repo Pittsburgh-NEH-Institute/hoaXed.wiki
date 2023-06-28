@@ -150,7 +150,7 @@ We declared the HTML namespace near the top of our XQuery and bound it to the pr
 
 ## What you’ve learned
 
-1. You’ve created a temporary directory for testing. Alternatively, you could have used a Git branch. The most important detail is that you don’t want to mix transient experimental code in with production code, so you want to locate it in its own space.
+1. You’ve created a temporary directory for testing. Alternatively, you could have used a Git branch. The most important detail is that you don’t want to mix transient code in with production code, so you want to locate experimental or exploratory code in its own space.
 1. You’ve created a variable as a way of piping the output of one XQuery operation into another.
 1. You’ve created some basic HTML markup, using the HTML namespace, and you’ve been introduced to the difference between HTML documents and HTML fragments
 1. You’ve learned three ways to concatenate items into a single string: the `\\` concatenation operator, the `concat()` function, and the `string-join()` function.
