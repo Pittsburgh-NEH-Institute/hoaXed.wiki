@@ -31,7 +31,7 @@ You’ve already written XQuery that creates the model, although for the moment 
 
 ## Using temporary folders
 
-Creating the model and the view in the same XQuery resource is just a temporary expedient, and for that reason we don’t want to add the XQuery that creates the view directly to the *modules/titles.xql* XQuery resource that you wrote in the last lesson. What we’ll do instead is create a temporary directory, copy *titles.xql* into it, and modify that copy. This will let you practice reading your TEI source documents, selecting and transforming information from them into the model, and then transforming the model into the HTML view. Once you’ve seen how that chain of steps (called a *computational pipeline*) works, you’ll move on to implementing the same operations using a real MVC configuration.
+Creating the model and the view in the same XQuery resource is just a temporary expedient, and for that reason we don’t want to add the XQuery that creates the view directly to the *modules/titles.xql* XQuery resource that you wrote in the last lesson. What you’ll do instead is create a temporary directory, copy *titles.xql* into it with a new name, and modify that copy. This will let you build on the code you already wrote to read your TEI source documents, selecting and transforming information from them into the model, by transforming that model into the HTML view. Once you’ve seen how that chain of steps (called a *computational pipeline*) works, you’ll move on to implementing the same operations using a real MVC configuration.
 
 ## Getting started
 
