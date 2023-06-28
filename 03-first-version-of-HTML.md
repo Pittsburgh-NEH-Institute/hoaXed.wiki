@@ -146,7 +146,7 @@ We find the version with the `||` concatenation operator the easiest of the thre
 
 ## HTML documents and HTML fragments
 
-We declared the HTML namespace near the top of our XQuery and bound it to the prefix `html:`, which means that we are creating output in the HTML namespace. A full HTML document requires a root element called `<html>`, which must have exactly two child elements, called `<head>` and `<body>`. An HTML `<section>` would be a descendant of `<body>`. This means that what we are creating is a well-formed HTML fragment, but not a valid HTML document. We’ll see below how we add the boilerplate required by valid HTML.
+We declared the HTML namespace near the top of our XQuery and bound it to the prefix `html:`, which means that we are creating output in the HTML namespace. A full HTML document requires a root element called `<html>`, which must have exactly two child elements, called `<head>` and `<body>`. An HTML `<section>` would be a descendant of `<body>`. This means that what we are creating is a well-formed HTML _fragment_, but not a valid HTML _document_. We’ll see below how we add the boilerplate required to output a valid HTML document.
 
 ## What you’ve learned
 
