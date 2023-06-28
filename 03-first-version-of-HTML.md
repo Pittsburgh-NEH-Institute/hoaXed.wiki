@@ -110,7 +110,7 @@ declare variable $data as element(m:list) :=
     </m:list>;
 ```
 We’ve used the name `$data` for our variable. The variable name is up to you, but you should choose something reasonably self-documenting.
-At this point your XQuery is no longer valid because although it declares variables it contains no expressions that create any output. We’ll fix that in the next step.
+At this point your XQuery is no longer valid because although it declares variables it contains no expressions that create any output. Without calling any of those variables, we don’t have any executable code. We’ll fix that in the next step.
 
 ### Transforming and model to HTML output
 
@@ -126,9 +126,7 @@ We can now create HTML output (in the HTML namespace) by writing a FLWOR express
 </html:section>
 ```
 
-The simple embedded FLWOR creates an HTML `<ul>` (unnumbered list) element. Inside that created list wrapper we iterate over the `<m:item>` children of `$data`, a variable name that points to the `<m:list>` wrapper element. For each `<m:item>` we create an HTML `<li>` (list item) element. Perhaps surprisingly, HTML lists may be numbered or not (e.g., bulleted), but although the numbers or bullets are rendered before each individual list item, whether the list is numbered or bulleted is encoded not on each item, but (just once) by the choice of list wrapper. That is, both numbered and bulleted lists contain `<li>` elements, and whether the list is numbered or bulleted is represented by the wrapper: `<ul>` means unnumbered (e.g., bulleted) and `<ol>` means numbered. (The “o” in `<ol>` stands for “ordered”. This isn’t a very felicitous name because all lists, whether numbered or bulleted, are ordered, but you can think of the “o” as signifying that the order is _represented explicitly_ because numbers have a natural order and bullets do not.)
-
-Inside each created `<li>` we concatenate three things: the title of the current item, a literal comma followed by a space, and then the date of the current item. The double pipe (`||`) is the *concatenation operator*, so it means that the items on either side should be output one after another. The `<m:title>` and `<m:date>` parts are elements, and not strings, and you don’t want the markup in your output, but concatenation automatically *atomizes* (that is, removes markup from) all of its operands, and that’s what you want in this case because HTML output should not contain any markup in the model namespace.
+The simple embedded FLWOR creates an HTML `<ul>` (unnumbered list) element. Inside that created list wrapper we iterate over the `<m:item>` children of `$data`, a variable name that points to the `<m:list>` wrapper element. For each `<m:item>` we create an HTML `<li>` (list item) element. Inside each created `<li>` we concatenate three things: the title of the current item, a literal comma followed by a space, and then the date of the current item. The double pipe (`||`) is the *concatenation operator*, so it means that the items on either side should be output one after another. The `<m:title>` and `<m:date>` parts are elements, and not strings, and you don’t want the markup in your output, but concatenation automatically *atomizes* (that is, removes markup from) all of its operands, and that’s what you want in this case because HTML output should not contain any markup in the model namespace.
 
 ## Discussion
 
