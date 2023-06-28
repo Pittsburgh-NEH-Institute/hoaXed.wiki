@@ -106,7 +106,7 @@ Now that we have this file saved, let’s break it down in human language. We de
 
 If there is an input and it doesn't contain a dot (`(if (not(contains($exist:resource, '.')))`), then we forward the user to a URL we constructed using the input from the URL the user gave us. This is that POST request we were talking about earlier. The new URL we construct is {our app's base URL}/modules/{user input}.xql. This means that if we go to our browser and type the app's base URL plus ‘/titles’, our controller can access and execute the *titles.xql* file we just wrote. Then, it can forward the output of that to the correct file in the ‘views/’ directory by constructing the URL for that as well. All of this happens without the browser changing, so the user should just see a new page. This is URL rewriting: the user doesn’t see any changes to their URL bar, even as the database parses it to create new URLs to access and execute code.
 
-Let's test it out and see what we get at this URL: (http://localhost:8080/exist/apps/hoaXed/titles)[http://localhost:8080/exist/apps/hoaXed/titles]
+Let's test it out and see what we get at this URL: http://localhost:8080/exist/apps/hoaXed/titles
 
 <img width="1437" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/05173f22-a0b5-4a00-b5d4-b12f74b968f6">
 
