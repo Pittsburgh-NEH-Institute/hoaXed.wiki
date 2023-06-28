@@ -33,7 +33,9 @@ You’ve already written XQuery that creates the model, although for the moment 
 
 Creating the model and the view in the same XQuery resource is just a temporary expedient, and for that reason we don’t want to add the XQuery that creates the view directly to the *modules/titles.xql* XQuery resource that you wrote in the last lesson. What you’ll do instead is create a temporary directory, copy *titles.xql* into it with a new name, and modify that copy. This will let you build on the code you already wrote to read your TEI source documents, selecting and transforming information from them into the model, by transforming that model into the HTML view. Once you’ve seen how that chain of steps (called a *computational pipeline*) works, you’ll move on to implementing the same operations using a real MVC configuration.
 
-## Getting started
+## Steps
+
+### Getting started
 
 1. Create a temporary directory in your repo called *tmp*. You can do this by navigating (on the command line) to the main repo directory and running `mkdir tmp`. The `mkdir` instruction means “make directory”, so the full command creates a subdirectory called *tmp* inside the current location, which is the main directory of the repo.
 1. Move into that directory with `cd tmp`. The `cd` command means “change directory”, so it moves you from your current location (the main repo directory) into the *tmp* subdirectory.
@@ -83,11 +85,11 @@ Address each article, output one list element containing item elements, which ho
 </m:list>
 ```
 
-## Strategy
+### Strategy
 
 There are several ways to construct a pipeline (that is, a sequence of operations where the output of each operation serves as the input to the next operation) and for this exercise we’re going to use a variable to hold the the intermediate output. That is, instead of outputting the model (in the model namespace) directly, we’ll save it to a variable, and we’ll then transform the variable (that is, the content with model markup) to HTML for output.
 
-## Saving intermediate output to a variable
+### Saving intermediate output to a variable
 
 Instead of simply creating `<m:list>` as the last step in our XQuery, so that it will serve as the output of the query, we assign it to a variable. The code that creates `<m:list>` is the same, and the only difference between the old and new code is the assignment to the variable:
 
@@ -108,7 +110,7 @@ declare variable $data as element(m:list) :=
 We’ve used the name `$data` for our variable. The variable name is up to you, but you should choose something reasonably self-documenting.
 At this point your XQuery is no longer valid because although it declares variables it contains no expressions that create any output. We’ll fix that in the next step.
 
-## Transforming and model to HTML output
+### Transforming and model to HTML output
 
 We can now create HTML output (in the HTML namespace) by writing a FLWOR expression that processes and transforms `$data`:
 
@@ -126,7 +128,9 @@ The simple embedded FLWOR creates an HTML `<ul>` (unnumbered list) element. Insi
 
 Inside each created `<li>` we concatenate three things: the title of the current item, a literal comma followed by a space, and then the date of the current item. The double pipe (`||`) is the *concatenation operator*, so it means that the items on either side should be output one after another. The `<m:title>` and `<m:date>` parts are elements, and not strings, and you don’t want the markup in your output, but concatenation automatically *atomizes* (that is, removes markup from) all of its operands, and that’s what you want in this case because HTML output should not contain any markup in the model namespace.
 
-## About concatenation
+## Discussion
+
+### About concatenation
 
 The concatenation operator is new with XPath 3.0. If you prefer, you can use the `concat()` function instead:
 
@@ -144,18 +148,20 @@ Both `concat()` and `string-join()` automatically atomize the items to be joined
 
 We find the version with the `||` concatenation operator the easiest of the three to read, but all three produce the same output.
 
-## HTML documents and HTML fragments
+### HTML documents and HTML fragments
 
 We declared the HTML namespace near the top of our XQuery and bound it to the prefix `html:`, which means that we are creating output in the HTML namespace. A full HTML document requires a root element called `<html>`, which must have exactly two child elements, called `<head>` and `<body>`. An HTML `<section>` would be a descendant of `<body>`. This means that what we are creating is a well-formed HTML _fragment_, but not a valid HTML _document_. We’ll see below how we add the boilerplate required to output a valid HTML document.
 
-## What you’ve learned
+## Summary
+
+### What you’ve learned
 
 1. You’ve created a temporary directory for testing. Alternatively, you could have used a Git branch. The most important detail is that you don’t want to mix transient code in with production code, so you want to locate experimental or exploratory code in its own space.
 1. You’ve created a variable as a way of piping the output of one XQuery operation into another.
 1. You’ve created some basic HTML list markup, using the HTML namespace, and you’ve been introduced to the difference between HTML documents and HTML fragments.
 1. You’ve learned three ways to concatenate items into a single string: the `||` concatenation operator, the `concat()` function, and the `string-join()` function.
 
-## Final thoughts
+### Final thoughts
 
 Why do we transform TEI information to a model and then transform the model to an HTML view instead of going directly from TEI to HTML? Creating the model as an intermediate step does require more code, but it also lets us focus our attention in ways that ultimately simplify our development. Selecting the information we care about from our TEI documents and organizing that information to create the model becomes our first step, and when we develop that part of the code we don’t have to think about requirements imposed by HTML. Creating HTML is a separate step (actually, as we’ll see, two steps), and when we develop that part of the system we don’t have to think about selecting and rearranging information from our TEI source documents. The modular architecture reduces the responsibilities associated with each part of our code, and in that way helps us focus on individual small, self-contained steps.
 
