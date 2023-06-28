@@ -7,4 +7,4 @@
 ```
 - create a html-template.xql page in the views directory
 - add HTML pieces we're using, forgo any CSS for now
-- link HTML tutorials worth using
+- link HTML tutorials worth using (https://www.w3schools.com/html/html_intro.asp) and MDN?
