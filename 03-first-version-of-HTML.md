@@ -128,6 +128,18 @@ We can now create HTML output (in the HTML namespace) by writing a FLWOR express
 
 The simple embedded FLWOR creates an HTML `<ul>` (unnumbered list) element. Inside that created list wrapper we iterate over the `<m:item>` children of `$data`, a variable name that points to the `<m:list>` wrapper element. For each `<m:item>` we create an HTML `<li>` (list item) element. Inside each created `<li>` we concatenate three things: the title of the current item, a literal comma followed by a space, and then the date of the current item. The double pipe (`||`) is the *concatenation operator*, so it means that the items on either side should be output one after another. The `<m:title>` and `<m:date>` parts are elements, and not strings, and you don’t want the markup in your output, but concatenation automatically *atomizes* (that is, removes markup from) all of its operands, and that’s what you want in this case because HTML output should not contain any markup in the model namespace.
 
+The output looks like:
+
+```html
+<html:section xmlns:html="http://www.w3.org/1999/xhtml">
+    <html:ul>
+        <html:li>The Bermondsey Ghost, 1830-07-08</html:li>
+        <html:li>A Ghost Caught, 1858-12-04</html:li>
+        <!-- 34 more <li> elements, one per article -->
+    </html:ul>
+</html:section>
+```
+
 ## Discussion
 
 ### About concatenation
