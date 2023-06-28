@@ -1,6 +1,6 @@
 ## Recap: creating the model
 
-In the [preceding section](../02-data-analysis) you wrote *modules/titles.xql*, an XQuery resource that creates a list of all article titles in the model namespace. Your output looked something like:
+In the [preceding section](../wiki/02-data-analysis) you wrote *modules/titles.xql*, an XQuery resource that creates a list of all article titles in the model namespace. Your output looked something like:
 
 ```xml
 <m:list>
