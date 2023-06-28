@@ -21,7 +21,7 @@ Your accomplishments include:
 1. Retrieve specific information from your TEI source documents, which are in the TEI namespace.
 1. Transform the input information into output in a project-specific _model namespace_.
 
-The next step is to transform the model representation (in the model namespace) into HTML output (in the HTML namespace). It would have been possible to transform the TEI directly to HTML, bypassing the step of creating a structure in the model namespace, but for reasons explained below we decided that the intermediate step helps us organize the workflow in a way that makes it easier to understand and to develop and maintain.
+The next step is to transform the model representation (in the model namespace) into HTML output (in the HTML namespace). It would have been possible to transform the TEI directly to HTML, bypassing the step of creating a temporary intermediate structure in the model namespace, but for reasons explained below we decided that the intermediate step helps us organize the workflow in a way that makes it easier to understand and to develop and maintain.
 
 ## MVC and goal of this lesson
 
