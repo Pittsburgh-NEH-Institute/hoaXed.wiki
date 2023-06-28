@@ -157,7 +157,7 @@ We declared the HTML namespace near the top of our XQuery and bound it to the pr
 
 ## Final thoughts
 
-Why develop this way? We know we want to take a modular approach with our code in the future, and often the best way to get there is to write an example of what we want and then break it apart and make modular pieces.
+Why do we transform TEI information to a model and then transform the model to an HTML view instead of going directly from TEI to HTML? Creating the model as an intermediate step does require more code, but it also lets us focus our attention in ways that ultimately simplify our development. Selecting the information we care about from our TEI documents and organizing that information to create the model becomes our first step, and when we develop that part of the code we don’t have to think about requirements imposed by HTML. Creating HTML is a separate step (actually, as we’ll see, two steps), and when we develop that part of the system we don’t have to think about selecting and rearranging information from our TEI source documents. The modular architecture reduces the responsibilities associated with each part of our code, and in that way helps us focus on individual small, self-contained steps.
 
 The complete code for this stage is at <https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/03-tmp-HTML/tmp/titles-html.xql>.
 
