@@ -1,38 +1,42 @@
 ## Recap: What is MVC?
 
-In the previous stage we learned about the model-view-controller (MVC) approach to application architecture. MVC separates the information content (the model) from the way it is presented (as HTML). This allows us to transform, filter, and make calculations with the data when we construct the model, then transform the model into a presentation view. To achieve this, we already started using a namespace for the model, which we bind to the `m:` namespace prefix. 
+In the previous stage you learned about the model-view-controller (MVC) approach to application architecture. MVC separates thinking about and working with the information content (the model) from thinking about and configuring the way it is presented (for example, as HTML). To make it easier to distinguish the TEI source data from the model from the eventual HTML (or other) view you started using a namespace for the model, which you bound to the `m:` namespace prefix, and in your *tmp* file in the previous stage you created HTML output in the HTML namespace, which you bound to the `html:` namespace prefix. Your TEI source files are, of course, in the TEI namespace, which you’ve bound to the `tei:` namespace prefix.
 
-Namespaces exist to help us differentiate types information. We might have the same element name in our TEI data for a paragraph (`<tei:p>`) as we do in our model (`<m:p>`), and the HTML element happens to have the same local element name, too (`<html:p>`). Why is it important for these elements to be differentiated? They all have the same content and they represent the same type of information regardless of which namespace—but we treat them differently in different contexts. Where appropriate, you can (and we will) transform directly from TEI to HTML without using the model namespace at all, but what if we wanted to provide only the first line of the first paragraph of each article as an incipit on the search results page? It would be inefficient for us to fetch the whole article (or even the whole first paragraph) for this use when what we really need is just the title, the identifier (`@xml:id` value), and a few words. We could address the incipit requirement by building the model to represent just those first few words in an element called `<m:incipit>`. If we want to provide the whole paragraph when the user hovers over the incipit, we could use `<m:p>`. It isn’t surprising that some features of the model will correspond directly to features of the TEI sources, but the source documents and the model are nonetheless not the same, and putting them in different namespaces helps us customize the markup for each of the two purposes.
+Namespaces make it possible to use the same _local name_ for elements that are part of different schemas. For example, an element `<p>` in the TEI namespace (with the _fully qualified name_, or _FQName_, `<tei:p>`) is not the same as `<p>` in our model namespace (`<m:p>`), and the HTML element happens to have the same local element name, too (`<html:p>`). Why is it important for these elements to be differentiated? They all represent the same type of information—something we understand as a paragraph—but TEI paragraphs have different possible content from HTML paragraphs or our model paragraphs. (As an alternative to namespaces it would be possible to use different element names, but namespaces leverage the similarity of the three types of paragraphs in a standardized way by giving them the same local name.)
 
-For most of this laboratory edition’s application features, then, you’ll want to write XQuery that transforms the TEI sources to an appropriate selective, purpose-specific data model, which you’ll then transform to HTML. There are other transformations your edition might require, though. For example, you might want your XQuery to output not only HTML for reading, but also [comma-separated values (CSV)](https://en.wikipedia.org/wiki/Comma-separated_values) you can use in [Gephi](https://gephi.org/) for network analysis, plus [SVG](https://developer.mozilla.org/en-US/docs/Web/SVG) for graphic visualization, plus other formats for other purposes. The data from your TEI sources that supplies the information behind those outputs might be partly (or even entirely) the same, and in that context MVC architecture would let you separately selecting and organizing data for the output from formatting it for presentation. Visitors to your web application won’t know (or care) about whether the output is created all at once or in pipelines, but you, as the developer, will be able to focus on the subcomponents of the larger task individually, which can make for easier planning, implementation, and testing. In MVC architecture the C stands for controller, which is an XQuery resource that receives the user request and specifies how it should be interpreted to create the model and then transform the model into the view. In this session you’re going to 1) create a *views* subdirectory to hold the XQuery that will transform the model to HTML, 2) create a controller XQuery resource that will ensure that the model and view can find each other, and 3) confirm that the new modular implementation produces the desired HTML output.
+If all mappings from TEI element to HTML element were as direct and straightforward as the one-to-one mapping of paragraphs you could omit a separate model level and transform directly from TEI to HTML, and you’ll do that where it’s useful later. Sometimes, though, the model contains structures that don’t have a one-to-one correspondence with the TEI. For example, what if you want to provide only the first few words of the first paragraph of each article as an _incipit_ on the search results page? The beginning of the first paragraph isn’t a structural component of the TEI, but you can extract those words into an `<m:incipit>` element that you create in the model and then transform it to an HTML `<span>` or something similar in the view. If you want to render the whole first paragraph as a tool tip when the user hovers over the incipit, you could also map the first `<p>` of the TEI to an `<m:p>`. It isn’t surprising that some features of the model will correspond directly to features of the TEI sources, while others will be derived from the TEI but not in a one-to-one way, and still others might be created from scratch, and putting the source and the model in different namespaces provides a standardized way to customize the markup for each of the two purposes.
 
-# djb: RESUME HERE
+For most of this laboratory edition’s application features, then, you’ll want to write XQuery that transforms the TEI sources to an appropriate purpose-specific data model, which you’ll then transform to HTML. There are other transformations your edition might require, though. For example, you might want your XQuery to output not only HTML for reading, but also [comma-separated values (CSV)](https://en.wikipedia.org/wiki/Comma-separated_values) you can use in [Gephi](https://gephi.org/) for network analysis, plus [SVG](https://developer.mozilla.org/en-US/docs/Web/SVG) for graphic visualization, plus other formats for other purposes. The data from your TEI sources that supplies the information behind those outputs might be partly (or even entirely) the same, and in that context MVC architecture would let you separate selecting and organizing data for the output from formatting it for presentation. Visitors to your web application won’t know (or care) about whether the output is created all at once or in a pipeline of steps, but you, as the developer, will be able to focus on the subcomponents of the larger task individually, which can make for easier planning, implementation, and testing. 
 
 ## Goals for this stage
 
-In the previous stage, you wrote code that addressed TEI XML to generate the model, and then you assigned that to a variable in order to pass it through to code that could transform it to HTML. We want to separate these steps from each other, but in order for that to happen, we have to write a controller.
+In MVC architecture the C stands for *controller*, which in an eXist-db app is an XQuery resource that receives all user requests and specifies how they should be interpreted to create the model and then transform the model into the view. In the last session there was no controller because you used a single XQuery document to transform the TEI source to the model and then, in a separate step within the same XQuery file, the model to HTML. In this session you’re going to:
 
-The controller is a file the database uses to 1) receive requests for information (when, for example, the user clicks on a link), 2) invoke the XQuery that creates the appropriate model, and then 3) pass that model through one or more XQuery transformations to create and return the view as HTML. Inputs from the user come from the web browser, either via a direct URL they type, or by clicks that provide that URL. If we want to make the XQuery transformations we write accessible to a user who doesn’t know what XQuery is, or if we want to create an interactive reading view for research (or any number of other goals that involve providing input to the database), our controller must include directions for handling these inputs.
+1. Create only the model in *modules/titles.xql*
+1. Create a *views* subdirectory to hold the XQuery that will transform the model to HTML, which you’ll call *views/titles-to-html.xql*
+1. Create a controller XQuery resource, called *controller.xql*,  in the main directory of the app, which will ensure that the model and view can find each other
+1. Confirm that the new modular implementation produces the desired HTML output. We’ve deliberately made a mistake in our implementation below, which we’ll fix as way of illustrating a useful debugging strategy.
 
-We start this stage by returning to the workstation, reconnecting with the database, and practicing our workflow. Return to the first section below throughout the stages for a reminder of how to get set up.
+The controller 1) receives requests for information (when, for example, the user clicks on a link), 2) invokes the XQuery that creates the appropriate model, and then 3) passes that model through one or more XQuery transformations to create and return the view (in this case as HTML). Input from the user in your app will come from a web browser. We won’t go into detail about how the controller works at this point, but you can read more about it on p. 194 of the *eXist-db* book.
 
-Next, we move the code we wrote in Stage 03 into their own files, in their own directories. Then we add a new file, called *controller.xql* to the main project directory and paste in some code. While we will not go into depth about why and how the controller works, you can reference *eXist-db* page 194, “URL mapping using URL rewriting” for more detailed explanations.
+(Strictly speaking, the controller, and the app in general, don’t know whether the user clicked on a link, typed something into a browser address bar, or implemented an HTTP connection to eXist-db in some other way. You can reasonably expect, though, that users will employ the links you provide to interact with your app.)
 
-Once we have the controller in place, we begin troubleshooting. [TROUBLESHOOTING GUIDE]
+## Returning to your workstation and connecting to eXist-db
 
-## Steps for returning to your workstation and connecting to eXist-db
-
-1. Start the eXist database. The easiest way to do this is to open the application on your desktop. While you will see some waiting-related screens, it won’t open a graphical user interface (GUI) like you would expect from something like a text editor. Instead, you can confirm it is running by checking the widget it creates (either top or bottom tray, depending on your operating system), or by visiting http://localhost:8080.
-1. Start VSCode by opening the application. Open your project's workspace. Once you confirm the database is running and you're using the workspace, start synchronization using the command palette, or the auto sync button in the lower right hand corner of the editor.
+1. Start the eXist-db database. The easiest way to do this is to open the application on your desktop. While you will see some waiting-related screens, eXist-db won’t open a graphical user interface (GUI) like you would expect from something like a text editor. Instead, you can confirm that it is running by checking the widget it creates (either top or bottom tray, depending on your operating system) or by visiting <http://localhost:8080>.
+1. Start VS Code by opening the application. Open your project workspace inside VS Code. Once you’ve confirmed that the database is running, start synchronization between the workspace and the database by using either the command palette or the autosync button in the lower right hand corner of the editor (see the image below).
 
 <img width="418" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/40c5fe97-076d-4d92-baf7-42474259d801">
 
-## In VSCode …
-1. Once you confirm your connection, open a shell and navigate to the main directory of your project. Use `mkdir views` to create a new directory.
-1. Use `cd views` to navigate into this directory. From there, you can create a new XQuery file (use .xq or .xql filetype). We use the filename *titles-to-html.xql* and will continue using that naming convention.
-1. Next, we want to add namespaces, so we copy them from *titles.xql*.
+The synchronization ensures that changes you make to your files inside VS Code will be uploaded to your running instance of eXist-db each time you save within VS Code. If you forget to turn on synchronization, you can catch up by building the app (type `ant` at a command line), installing it into the eXist-db instance (using the eXist-db package manager), and then turning on synchronization in VS Code.
 
-```
+## In VSCode …
+
+1. Once you’ve confirmed your connection, open a shell and navigate to the main directory of your project. Use `mkdir views` to create a new subdirectory.
+1. Inside VS Code create a new XQuery file inside the new *views* subdirectory called *titles-to-html.xql*. The naming convention in your app will be that *modules/filename.xql* and *views/filename-to-html.xql* will work together for any value of *filename*, which means that there will be one module file and one view file for each each query the user can make.
+1. The new XQuery file needs to know about namespaces, so copy them from *titles.xql*. You’re new file should look like the following so far:
+
+```xquery
 xquery version "3.1";
 (:==========
 Declare namespaces
@@ -42,10 +46,9 @@ declare namespace m = "http://www.obdurodon.org/model";
 declare namespace tei = "http://www.tei-c.org/ns/1.0";
 declare namespace html="http://www.w3.org/1999/xhtml";
 ```
+4. Now find the XQuery you wrote in the previous stage to transform the model to HTML and move it into the new file. You can find this in the 03-tmp-HTML branch in the file *titles-html.xql*.
 
-4. Now we'll add the XQuery we wrote to process the output of titles.xql from the previous stage. You can find this in the 03-tmp-HTML branch in the file *titles-html.xql*.
-
-```
+```xml
 <html:section>
     <html:ul>{ 
         for $item in $data/m:item
@@ -55,17 +58,17 @@ declare namespace html="http://www.w3.org/1999/xhtml";
 </html:section>
 ```
 
-So far, all we’ve done is move code from one file to another. In the previous stage, the `for` loop that creates our `<html:li>` items used a variable called `$data` that we declared in the same file. Since we aren’t declaring `$data` yet in this context, we see a warning `variable $data is not set`. Let's set the variable by adding the following after our namespaces.
+So far, all you’ve done is move code from one file to another (don’t forget to delete it from *modules/titles.xql* when you add it to the new file, and you can delete the declaration of the HTML namespace from *modules/titles.xql*, too, since only the view needs to know about HTML). Originally the `for` loop that creates the `<html:li>` items used a variable called `$data` that we declared in the same file. Since you aren’t declaring `$data` yet in the new file, you’ll see a warning that `variable $data is not set`. You’re going to create the model, which is the value of `$data`, in *modules/titles.xql* and let the controller pass it into the new file, and you can set that variable to accept the passed content by adding the following after the namespace declarations:
 
-```
+```xquery
 declare variable $data as document-node() := request:get-data();
 ```
 
-The function `request:get-data()` returns the content of a POST request, which is a name for a specific type of API call. We will talk about APIs shortly, but in this tutorial suffice to say that we need this content to output from our model *titles.xql* file, and we want it to be a document node (rather than an XML element or a string, for example). In order for this to work, we need to write a controller file that will connect the model to the view and the view to the user.
+The function `request:get-data()` retrieves the model, which the controller will pass along from *modules/titles.xql*, and make it available in a variable called `$data`. Since the model is an interim document, you want the variable to represent a document node (rather than an XML element or a string, for example). (We’ve deliberately introduced a mistake here, which we’ll debug below. The code is valid, and it will create output, but in its current form it won’t create the output you want. Stay tuned!)
 
-Here’s the controller in full. We will write this to the main project repository and save the file as *controller.xql*. It is also available in the repository from the [Stage 04 branch onwards](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/04-add-controller/controller.xql).
+The XQuery that creates the view can now retrieve the model, but without a controller to forward the model to the new XQuery there’s nothing to retrieve. Below is the full controller file, which is also available in the repository from the [Stage 04 branch onwards](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/04-add-controller/controller.xql). You should copy and save it to your main project directory as *controller.xql*:
 
-```
+```xquery
 xquery version "3.1";
 declare namespace html="http://www.w3.org/1999/xhtml";
 
@@ -104,23 +107,30 @@ else
         </ignore>
 ```
 
-Now that we have this file saved, let’s break it down in human language. We declare some variables, some of which are included by default in our eXist-db instance. Others are strings or URIs we fetch or construct using functions. Next, we have an if/then/else statement that evaluates some input and provides some output. If there’s no input (`$exist:resource eq ''`), the controller will redirect the user to `index`, which we will add to the app at a later stage.
+Now that your app has a controller, let’s break it down into human language. You declare some variables, some of which are included by default in your eXist-db instance, while others are strings or URIs that you fetch or construct using functions. We’ll talk about how to use those later. Most of the work of the controller happens in an `if/then/else` statement that evaluates a URL and acts in different ways according to whether the URL is empty, is present but does not contain a dot, or contains a dot. Here are the details:
 
-If there is an input and it doesn't contain a dot (`(if (not(contains($exist:resource, '.')))`), then we forward the user to a URL we constructed using the input from the URL the user gave us. This is that POST request we were talking about earlier. The new URL we construct is {our app's base URL}/modules/{user input}.xql. This means that if we go to our browser and type the app's base URL plus ‘/titles’, our controller can access and execute the *titles.xql* file we just wrote. Then, it can forward the output of that to the correct file in the ‘views/’ directory by constructing the URL for that as well. All of this happens without the browser changing, so the user should just see a new page. This is URL rewriting: the user doesn’t see any changes to their URL bar, even as the database parses it to create new URLs to access and execute code.
+# DJB resume here
 
-Let's test it out and see what we get at this URL: http://localhost:8080/exist/apps/hoaXed/titles
+* If the query hasn’t asked for a page by filename (`$exist:resource eq ''`), the controller will redirect the user to `index`, a main page that we will add to the app at a later stage.
+* If there is a filename and it doesn't contain a dot (`(if (not(contains($exist:resource, '.')))`), then we forward the request to a URL we construct. The new URL we construct is *{our app's base URL}/modules/{user input}.xql*. This means that if we go to our browser and type the app’s base URL plus `/titles`, the controller will look in the *modules* subdirectory for a file with a name formed by appending the filename extension *.xql* to the request. For example, if we requested *titles*, the controller will access and execute the *modules/titles.xql* file we just wrote. As part of making that request, the controller passes some parameters (named values), and we’ll say more about those later. *modules/titles.xql* creates the model, and the `<view>` part of the controller then forwards the model to the XQuery that will transform it into the view. This is the API POST call we mentioned earlier. It constructs the name of the XQuery that creates the view by looking in the *views* subdirectory and appending the string *-to-html.xql* to the name requested in the original query. 
+* The final `else` handles non-XQuery files, such as CSS and images, all of which will contain a dot before the filename extension. The controller receives *all* requests; the preceding clause assumed that requests without a dot were for XQuery files in the *modules* subdirectory, and this clause says that anything with a dot in it (that is, with a filename extension) should be returned exactly as requested. Users won’t request CSS or image files directly, but the HTML constructed for the view might link to those files, so the controller needs to know to return them without rewriting the URL.
+
+When users ask for a URL like <http://localhost:8080/exist/apps/hoaXed/titles>, they specify one file by name (*titles* with no preceding subdirectory and no filename extension) and the controller transforms the request to *modules/titles.xql* and then forwards the output of that XQuery to *views/titles-to-html.xql*, the output of which is finally rendered in the browser window as the output of the request. This is URL rewriting: the user doesn’t see any changes to the browser address bar even as the database parses the original request to create two new URLs  (one for the model and one for the view) to access and execute code.
+
+Let’s test it out and see what we get at this URL: <http://localhost:8080/exist/apps/hoaXed/titles>
 
 <img width="1437" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/05173f22-a0b5-4a00-b5d4-b12f74b968f6">
 
-You should see a blank webpage. If you see an error, read the error carefully and change one thing at a time as you go back through the directions from the stages. Make sure you saved all changes, your VSCode sync is working, and check all steps [TROUBLESHOOTING GUIDE].
+You should see a blank webpage. If you see an error message, read it carefully and change one thing at a time as you go back through the directions from the stages. Make sure you saved all changes, your VSCode sync is working, and check all steps.
 
-If you see a blank webpage, you can use Developer Tools available in most browsers to view the HTML underlying this blank page. As you see in the screenshot above, we have an `html:section` that contains one empty `html:ul`. This isn’t what we wanted, but it does tell us a lot of great information.
+We want the output to be a list of HTML-tagged titles, and not a blank page, so we need to use Developer Tools ([available in all browsers](https://www.computerhope.com/issues/ch002153.htm)) to view the HTML underlying this blank page. As you see in the screenshot above, we have an `<html:section>` that contains one empty `<html:ul>`. This isn’t everything we wanted, but it does tell us a lot of great information. Most importantly, it tells us that 1) the pipeline we created using the controller is functioning, since we see an HTML fragment using elements we wrote in our view XQuery, and 2) we are created a wrapper for a list of titles, but it unexpectedly contains no list items. We can confirm that:
 
-First, we are successfully executing all the code we wrote without errors. It may not be working as we wanted, but the pipeline we created using the controller is functioning, because we have an HTML fragment using elements we wrote in our view module. We can confirm the output of the model module *titles.xql* is providing correct output by running it manually in VSCode. With this information, where is there likely to be an issue?
+* The output of the model module *titles.xql* is providing titles. We can see that by running it manually in VSCode, bypassing the controller.
+* The controller is connecting the model to the view. We know this because we are seeing the `<html:section>` and `<html:ul>` elements that *titles-to-html.xql* creates.
 
-We should check the view. We can tell information is being passed somewhat correctly because the `html:ul` element is generated. We are missing the `html:li` elements completely. Here's the code we wrote in the *titles-to-html.xql* file.
+This means that the problem must lie in the code that transforms the model to the view; although we’ve confirmed that the model contains information about all of the titles, the view doesn’t seem to be able to do anything with that information. Here’s the code we wrote in the *titles-to-html.xql* file:
 
-```
+```xquery
 xquery version "3.1";
 (:==========
 Declare namespaces
@@ -149,16 +159,31 @@ HTML rendering begins here
 </html:section>
 ```
 
-We copied the FLWOR loop directly from the *tmp* file we were using before, where we passed one element into another element using a variable. If you notice, now the `$data` variable declares this as `document-node()` rather than an element. By changing this from an element to the document node, we introduced an extra path step that is making our XPath no longer correct. While this kind of mistake is difficult to detect, it is easy to fix. We can either update our XPath, or we can update our variable to pass an element instead of a document node. We decided to change the XPath, because we would prefer to keep these outputs as documents rather than elements or fragments (for API reasons we will learn about later down the road).
+We copied the FLWOR loop directly from the *tmp* file we were using before, where we passed one element into another element using a variable. In our temporary version `$data` was an element of type `<m:list>`, but in *titles-to-html.xql* we declare the type of the `$data` variable as `document-node()` rather than as an element. By changing this from an element to the document node, we introduced an extra path step that is making our XPath no longer correct. While this kind of mistake is difficult to detect, it is easy to fix. We can either update our XPath to add the additional step or we can change the type of `$data` to pass and receive an element instead of a document node. We decided to change the XPath because we would prefer to keep these outputs as documents rather than elements or fragments (for API reasons we will learn about later down the road).
 
-So, in the `for $item in $data/m:item` line, we add an extra path step to make it `for $item in $data//m:item`, skipping down the tree to the `item` elements over which we want to loop. Now that we have saved this change, we can try accessing (http://localhost:8080/exist/apps/hoaXed/titles)[http://localhost:8080/exist/apps/hoaXed/titles] again.
+To fix the code, then, in the line that currently reads:
+
+```xquery
+for $item in $data/m:item
+```
+we change `/` to `//` to produce:
+
+```
+for $item in $data//m:item`
+```
+
+The original `/` said to look only at children of whatever `$data` is; the new `//` says to look at all descendants of `$data`, all the way down the document tree, to the expression will find the list items no matter where they’re located in the document. Now that we have saved this change, when we try accessing <http://localhost:8080/exist/apps/hoaXed/titles> again we see:
 
 <img width="842" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/6cf5ec2b-cf67-4d7c-abab-5a6cb8ca792e">
 
-Your browser should look something like this. If you’re not seeing the list formatted this way, take some time to troubleshoot before you fork this branch. If you were successful, try changing your URL a bit. Each forward slash is a path step within the database, so hoaXed/titles prompts the controller to generate this page, but what would hoaXed/modules/titles.xql show? Why? What will hoaXed/views/titles-to-html.xql show you?
+Your browser should look something like the image above. If you’re not seeing the list formatted this way, take some time to troubleshoot before you fork this branch. 
+
+## Challenge questions
+
+If you were successful, try changing your URL a bit. Each forward slash is a path step within the database, so *hoaXed/titles* prompts the controller to generate this page, but what would *hoaXed/modules/titles.xql* show? Why?(Hint: What part of the controller will process this request?) What will *hoaXed/views/titles-to-html.xql* show you? Why?
 
 ## Summary
 
-This stage sets up the controller, a key component of our application that allows users to interact with the database via the web browser. Now that we’ve written this code, we can create many new pages and features within the web application in a modular way. In the next stage, we add an index page, sometimes called a home page and direct users to it by default.
+This stage sets up the controller, a key component of the application that allows users to interact with the database via the web browser. Now that you’ve written this code, you can create additional pages and features within the web application in a modular way. In the next stage you’ll create an index (main) page, sometimes called a home page or splash page, and direct users to it by default.
 
-You can find the complete code for this stage at https://github.com/Pittsburgh-NEH-Institute/hoaXed/tree/04-add-controller.
+You can find the complete code for this stage at <https://github.com/Pittsburgh-NEH-Institute/hoaXed/tree/04-add-controller>.
