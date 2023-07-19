@@ -33,7 +33,7 @@ The synchronization ensures that changes you make to your files inside VS Code w
 ## In VSCode …
 
 1. Once you’ve confirmed that VS Code is synchronizing with a running eXist-db instance, open a shell and navigate to the main directory of your project. Use `mkdir views` to create a new subdirectory called *views*.
-1. Inside VS Code create a new XQuery file inside the new *views* subdirectory called *titles-to-html.xql*. The naming convention in your app will be that *modules/filename.xql* and *views/filename-to-html.xql* will work together for any value of *filename*, which means that there will be one module file and one view file for each each type of query the user can make.
+1. Inside VS Code create a new XQuery file inside the new *views* subdirectory called *titles-to-html.xql*. The naming convention in your app will be used by the controller, so it's important to pick a convention you can maintain. For example, *modules/filename.xql* and *views/filename-to-html.xql* will work together for any value of *filename*, which means that there will be one module file and one view file for each type of query the user can make.
 1. The new XQuery file needs to know about namespaces, so copy them from *titles.xql*. Your new file should look like the following so far:
 
 ```xquery
