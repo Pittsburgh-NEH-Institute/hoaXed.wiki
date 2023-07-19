@@ -60,7 +60,7 @@ declare namespace html="http://www.w3.org/1999/xhtml";
 
 So far, all you’ve done is copy code from one file to another. You won’t use *tmp/titles-html.xql* any more, so you can delete it once you’ve completed the copying. 
 
-### Adjust the `$data` variable datatype
+### Adjusting the `$data` variable datatype
 
 Originally the `for` loop that creates the `<html:li>` items used a variable called `$data` that you declared in the same file. Since you aren’t declaring `$data` yet in the new *views/titles-to-html.xql* file, you’ll see a warning that “variable $data is not set”. You’re still creating the model, which is the value of `$data`, in *modules/titles.xql*, and eventually the controller will pass it into the new file, but you can tell the new file to accept the passed content by adding the following after the namespace declarations:
 
@@ -70,7 +70,7 @@ declare variable $data as document-node() := request:get-data();
 
 The function `request:get-data()` retrieves the model, which the controller will pass along from *modules/titles.xql*, and make it available in a variable called `$data`. Since the model is an interim document, you want the variable to represent a document node (rather than an XML element or a string, for example). (We’ve deliberately introduced a mistake here, which we’ll debug below. Stay tuned!)
 
-### Create the controller
+### Creating the controller
 
 The XQuery that creates the view can now retrieve the model, but without a controller to forward the model to the new XQuery there’s nothing to retrieve. Below is the full controller file, which is also available in the repository from the [Stage 04 branch onwards](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/04-add-controller/controller.xql). You should copy and save it to your main project directory as *controller.xql*:
 
