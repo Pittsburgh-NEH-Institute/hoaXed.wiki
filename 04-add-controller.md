@@ -58,13 +58,19 @@ declare namespace html="http://www.w3.org/1999/xhtml";
 </html:section>
 ```
 
-So far, all you’ve done is copy code from one file to another. You won’t use *tmp/titles-html.xql* any more, so you can delete it once you’ve completed the copying. Originally the `for` loop that creates the `<html:li>` items used a variable called `$data` that you declared in the same file. Since you aren’t declaring `$data` yet in the new *views/titles-to-html.xql* file, you’ll see a warning that “variable $data is not set”. You’re still creating the model, which is the value of `$data`, in *modules/titles.xql*, and eventually the controller will pass it into the new file, but you can tell the new file to accept the passed content by adding the following after the namespace declarations:
+So far, all you’ve done is copy code from one file to another. You won’t use *tmp/titles-html.xql* any more, so you can delete it once you’ve completed the copying. 
+
+### Adjust the `$data` variable datatype
+
+Originally the `for` loop that creates the `<html:li>` items used a variable called `$data` that you declared in the same file. Since you aren’t declaring `$data` yet in the new *views/titles-to-html.xql* file, you’ll see a warning that “variable $data is not set”. You’re still creating the model, which is the value of `$data`, in *modules/titles.xql*, and eventually the controller will pass it into the new file, but you can tell the new file to accept the passed content by adding the following after the namespace declarations:
 
 ```xquery
 declare variable $data as document-node() := request:get-data();
 ```
 
 The function `request:get-data()` retrieves the model, which the controller will pass along from *modules/titles.xql*, and make it available in a variable called `$data`. Since the model is an interim document, you want the variable to represent a document node (rather than an XML element or a string, for example). (We’ve deliberately introduced a mistake here, which we’ll debug below. Stay tuned!)
+
+### Create the controller
 
 The XQuery that creates the view can now retrieve the model, but without a controller to forward the model to the new XQuery there’s nothing to retrieve. Below is the full controller file, which is also available in the repository from the [Stage 04 branch onwards](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/04-add-controller/controller.xql). You should copy and save it to your main project directory as *controller.xql*:
 
@@ -115,11 +121,15 @@ Now that your app has a controller, let’s break it down into human language. Y
 
 When users ask for a URL like <http://localhost:8080/exist/apps/hoaXed/titles>, they specify one file by name (*titles* with no preceding subdirectory and no filename extension) and the controller transforms the request to *modules/titles.xql* and then forwards the output of that XQuery to *views/titles-to-html.xql*, the output of which is finally rendered in the browser window as the output of the request. This is URL rewriting: the user doesn’t see any changes to the browser address bar even as the database parses the original request to create two new URLs  (one for the model and one for the view) to access and execute code.
 
+### Understanding what’s right and what’s wrong about the output
+
 Let’s test it out and see what we get at this URL: <http://localhost:8080/exist/apps/hoaXed/titles>
 
 <img width="1437" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/05173f22-a0b5-4a00-b5d4-b12f74b968f6">
 
 You should see a blank webpage, as shown in the left side of the image above. Depending on your browser, you may see some configuration information, instead of just a blank page, but you won’t see a list of titles. If you see an error message, read it carefully and change one thing at a time as you go back through the directions from the stages. Make sure you saved all changes, your VSCode sync is working, and check all steps.
+
+### Debugging the transformation
 
 You want the output to be a list of HTML-tagged titles, and not a blank page, and you can use Developer Tools ([available in all browsers](https://www.computerhope.com/issues/ch002153.htm)) to view the HTML underlying this blank page as a way of learning the source of the incorrect output. The screenshot above shows a single `<html:section>` that contains a single empty `<html:ul>`. This isn’t everything you want, but it does tell you a lot of great information. Most importantly, it tells you that 1) the pipeline you created using the controller is functioning, since you see an HTML fragment using elements you wrote in our view XQuery, and 2) you are created a `<ul>` wrapper for a list of titles, but it unexpectedly contains no list items. You can further confirm that:
 
