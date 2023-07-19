@@ -132,3 +132,9 @@ Creating valid HTML output assumes knowledge of the HTML resources you need. If 
 1. All major browsers aim to implement the HTML5 specification, but because the specification is unstable, the support for newer features is unpredictable. The [Can I use](https://caniuse.com/) site aims to track browser support for HTML and other web specifications.
 
 The resources above are written primarily for HTML that uses the HTML (not XML) syntax. This means that some examples may need to be modified to be used with the stricter XML syntax.
+
+## Summary
+
+In this stage we added a new HTML template to our *views* directory and updated our controller to include the template transformation in the request processing pipeline. This means that instead of sending back HTML fragments, we send a well-formed HTML document back to the user's browser. In the next stage we will add the default home page, or index, so users can begin navigating directly within the app's interface.
+
+The code for 05-add-templates can be found at https://github.com/Pittsburgh-NEH-Institute/hoaXed/tree/05-add-templates.
