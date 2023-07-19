@@ -1,8 +1,10 @@
-branch code/commits are identical to stage 09. We duplicated it so we wouldn't be out of sync with our wiki pages, but the code is identical.
+XPath function definition: function is defined by its name and its arity (not just name!)
 
 Introduce and explain user-defined functions with functions.xqm
 
-Write, test, and integrate the hoax:round-geo() function for arity 1 and arity 2
+Write, integrate, and refactor the hoax:round-geo() function for arity 1 and arity 2
+
+Discuss choices about function design that affect your choices (APIs we want to use, user assumptions about precision, etc)
 
 notes on file choices and conventions
 
