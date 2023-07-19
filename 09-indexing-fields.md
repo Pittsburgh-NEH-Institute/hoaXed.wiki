@@ -12,8 +12,9 @@ concepts for review:
 concepts to introduce:
 - fields
 - indexing
-- user-defined functions
 - Monex
+
+- touch on user-defined functions but save the full explanation for the next tutorial
 
 mistakes we made writing this one:
 - defined context for field too broadly, then too narrowly (originally all TEI documents, should have been looking only at place elements)
