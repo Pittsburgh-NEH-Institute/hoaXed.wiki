@@ -14,7 +14,7 @@ concepts to introduce:
 - indexing
 - Monex
 
-- touch on user-defined functions but save the full explanation for the next tutorial
+- touch on user-defined functions but save the full explanation for the next tutorial, only write for single input where you assume the precision
 
 mistakes we made writing this one:
 - defined context for field too broadly, then too narrowly (originally all TEI documents, should have been looking only at place elements)
