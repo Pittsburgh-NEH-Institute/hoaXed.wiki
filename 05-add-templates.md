@@ -18,7 +18,7 @@ In the controller line above, the value of `$existPath` is automatically set to 
 
 ## Enhancing the controller
 
-The `<view>` portion of the controller as illustrated above contains a single `<forward>` element, which forwards the model into the XQuery that creates the HTML `<section>`. But the `<view>` portion of the controller can contain multiple `<forward>` elements, which operate as a pipeline, so that the output of each becomes the input to the next. This means that you can forward the HTML section into XQuery that will create the full HTML wrapper by modifying the controller along the lines of:
+The `<view>` portion of the controller as illustrated above contains a single `<forward>` element, which forwards the model into the XQuery that creates the HTML `<section>`. That’s the simplest type of view step, but the `<view>` portion of the controller can contain multiple `<forward>` elements, which operate as a pipeline, so that the output of each becomes the input to the next. This means that after creating an HTML `<section>` you can forward it into XQuery that will create the full HTML wrapper by modifying the controller along the lines of:
 
 ```xquery
 <view>
@@ -27,7 +27,7 @@ The `<view>` portion of the controller as illustrated above contains a single `<
 </view>
 ```
 
-With this change the controller knows that instead of returning the output of *views/titles-to-html.xql* to the user it should forward it as input into *views/html-template.xql* and return the output of *that* XQuery. That can work only if *views/html-template.xql* exists, so the next step is to create it.
+With this change the controller knows that instead of returning the output of *views/titles-to-html.xql* to the user it should forward it as input into *views/html-template.xql* and return the output of *that* XQuery to the user. That can work, though, only if *views/html-template.xql* exists, so the next step is to create it.
 
 ## Creating XQuery to produce a wrapper
 
@@ -92,7 +92,7 @@ Here’s how it works:
 
 ### Namespaces
 
-* You start by declaring the TEI namespace. You won’t need that when outputting titles because the titles have already been transformed out of the TEI namespace by the time they reach this stage of the processing. Some other pages will output content in the TEI namespace, though, and not only in the HTML namespace. Stay tuned!
+* You start by declaring the TEI namespace. You won’t need the TEI namespace when outputting titles because the titles have already been transformed out of the TEI namespace by the time they reach this stage of the processing. Some other pages will output content in the TEI namespace, though, and not only in the HTML namespace. Stay tuned!
 * Declare a namespace that you bind to the prefix `output:`. See below for why this is needed.
 * Declare the HTML namespace, bound to the prefix `html:`, because both the input and the output of this step of the pipeline are in the HTML namespace.
 
@@ -106,7 +106,7 @@ You want your output to be HTML5 that uses the XML syntax. The XQuery is creatin
 * When a web server, such as the jetty server that underlies eXist-db, responds to a request, it includes information about the *media type* (also called *mime type*) of whatever it returns. The standard value for this property for HTML5 that uses XML syntax is `application/xhtml+xml`.
 * The XML declaration at the beginning of an XML document (`<?xml version="1.0" encoding="UTF-8"?>`) is optional, and the eXist-db serialization of HTML5 with the XML syntax omits it by default. Overriding the default to specify that it should be included confirms for the browser that the document observes XML syntax.
 * Setting the `indent` property to `no` tells eXist-db not to pretty-print (format and wrap) the HTML. Pretty-printing makes the raw document easier to read, but under some circumstances it can introduce incorrect white-space handling, which means that turning it off is more robust than leaving it on.
-* HTML documents can indicate the character set they use by including an empty `<meta charset="utf-8"/>` element as a child of `<head>`. (HTML5 documents that don’t use the XML syntax can also use `<meta http-equiv="Content-Type" content="text/html; charset=utf-8">`, which isn’t available here because you’re requiring the XML syntax.) This `<meta>` element is, however, unnecessary if the XML declaration (see above) is present because the XML declaration specifies the character set, and it can therefore be omitted.
+* HTML documents can indicate the character set they use by including an empty `<meta charset="utf-8"/>` element as a child of `<head>`. (HTML5 documents that don’t use the XML syntax can also use `<meta http-equiv="Content-Type" content="text/html; charset=utf-8">`, which isn’t available here because you’re requiring the XML syntax.) This `<meta>` element is, however, unnecessary if the XML declaration (see above) is present because the XML declaration specifies the character set, which means that it can be omitted.
 
 ### Pipeline
 
@@ -114,21 +114,21 @@ The controller passes the output of the preceding pipeline step along as a docum
 
 ### Content
 
-The XQuery resource constructs literal HTML document that provides the requires wrapper information: the `<head>` with the obligatory `<title>` and the `<body>`. The `<body>` has three child elements:
+The XQuery resource constructs a literal HTML document that provides the requires wrapper information: the `<head>` with the obligatory `<title>` and the `<body>`. The `<body>` has three child elements:
 
-1. A `<section>` that contains an image, a `<header>`, and a `<nav>`. 
+1. A `<section>` that contains an image, a `<header>`, and a `<nav>`. The content of this `<section>` is specified literally.
 1. A `<main>` into which it inserts the `<section>` forwarded from the preceding path step.
-1. A `<footer>`.
+1. A `<footer>`. The content of this `<section>` is specified literally.
 
 The header and footer are boilerplate that will appear on every page of the site. For the moment the page has no styling, and you’ll add links to CSS to control the styling later.
 
 ## Learning more about HTML
 
-If you are new to HTML or would like a refresher:
+Creating valid HTML output assumes knowledge of the HTML resources you need. If you are new to HTML or would like a refresher:
 
 1. For simple and accessible tutorials see the W3Schools [HTML Introduction](https://www.w3schools.com/html/html_intro.asp) and [HTML basic examples](https://www.w3schools.com/html/html_basic.asp). 
 1. For more detailed (that is, less simplified) information see [HTML: HyperText Markup Language](https://developer.mozilla.org/en-US/docs/Web/HTML) (and associated links) at the Mozilla Development Network (MDN).
 1. HTML5 is called a “living standard”, which means that is subject to constant change and, unlike most standards, does not have a stable definition bound to a version number. The specification is available at [HTML living standard](https://html.spec.whatwg.org/multipage/).
-1. All major browsers aim to implement the HTML5 specification, but because the specification is unstable, the support for newer features is unpredictable. The [Can I use](https://caniuse.com/) site provides a reliable source of information about browser support for HTML and other web specifications.
+1. All major browsers aim to implement the HTML5 specification, but because the specification is unstable, the support for newer features is unpredictable. The [Can I use](https://caniuse.com/) site aims to track browser support for HTML and other web specifications.
 
 The resources above are written primarily for HTML that uses the HTML (not XML) syntax. This means that some examples may need to be modified to be used with the stricter XML syntax.
