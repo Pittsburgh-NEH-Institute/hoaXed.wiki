@@ -177,7 +177,7 @@ for $item in $data/m:item
 we change `/` to `//` to produce:
 
 ```
-for $item in $data//m:item`
+for $item in $data//m:item
 ```
 
 The original `/` said to look only at children of whatever `$data` is; the new `//` says to look at all descendants of `$data`, all the way down the document tree, to the expression will find the list items no matter where they’re located in the document. Once you’ve saved this change, when you try accessing <http://localhost:8080/exist/apps/hoaXed/titles> again you should see something like:
