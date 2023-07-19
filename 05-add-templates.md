@@ -14,7 +14,7 @@ The XQuery that creates the original fragment will be different for each type of
 </view>
 ```
 
-In the controller line above, the value of `$existPath` is automatically set to whatever the user requested in the original URL (e.g., *titles*), and the controller uses that value to build a path to the URL-specific XQuery that transforms the model to HTML for the view.
+In the controller line above, the value of `$exist:path` is automatically set to whatever the user requested in the original URL (e.g., *titles*), and the controller uses that value to build a path to the URL-specific XQuery that transforms the model to HTML for the view.
 
 ## Enhancing the controller
 
