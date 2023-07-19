@@ -4,6 +4,8 @@ Introduce and explain user-defined functions with functions.xqm
 
 Write, integrate, and refactor the hoax:round-geo() function for arity 1 and arity 2
 
+Why are we allowed to call these functions the same thing?
+
 Discuss choices about function design that affect your choices (APIs we want to use, user assumptions about precision, etc)
 
 notes on file choices and conventions
