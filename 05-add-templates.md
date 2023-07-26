@@ -66,11 +66,7 @@ declare variable $text as document-node() := request:get-data();
             </header>
             <nav>
                 <ul>
-                    <li><a href="search">Articles</a></li>
-                    <li><a href="maps">Maps</a></li> 
-                    <li><a href="visualize">Visualization</a></li>
-                    <li><a href="places">Places</a></li>
-                    <li><a href="persons">People</a></li>     
+                    <li><a href="titles">Articles</a></li>   
                 </ul>
             </nav>
         </section> 
