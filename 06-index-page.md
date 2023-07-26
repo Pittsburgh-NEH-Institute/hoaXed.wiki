@@ -6,7 +6,7 @@ In earlier lessons you wrote code to return a user-specified page, such as a lis
 
 Websites typically have a default page that loads when the user doesn’t ask for a specific page by name. The default page has a filename, like any other page, and it can be called with that name, but it doesn’t have to be. For example, if your app is going to be located at <http://localhost:8080/exist/apps/hoaXed/>, you already know how to obtain a list of article titles with <http://localhost:8080/exist/apps/hoaXed/titles>. The default main page that you create in this lesson will be called *index* (thus *modules/index.xql* and *views/index-to-html.xql*), and you’ll be able to access it at <http://localhost:8080/exist/apps/hoaXed/index>, but you’ll also be able to access it by default if all you ask for is <http://localhost:8080/exist/apps/hoaXed/>. (You can call your main page what ever you want, but *index* is a common choice.)
 
-Your index page could use XQuery to extract and format information from data sources, just like any other page, but in this app the index page will be static, so that a request for it will return content that has already been written out in full, and that won’t look at any of the TEI source files. You’re going to learn how to use [XInclude](https://www.w3.org/TR/xinclude-11/), an XML technology, to manage that static content.
+Your index page could use XQuery to extract and format information from data sources, just like any other page, but in this app the index page will be static, so that a request for it will return content that has already been written out in full, and it won’t look at any of the TEI source files. You’re going to learn how to use [XInclude](https://www.w3.org/TR/xinclude-11/), an XML technology, to manage that static content.
 
 ## How the controller finds the main page
 
@@ -31,7 +31,7 @@ The variable `$exist:resource` is automatically predefined as the part of the UR
 
 ## Creating the model
 
-Because the content of the main page in the app you’re creating is static, the distinction between the model and the view is less obvious than with pages like the list of titles. You want the list of titles to be created dynamically so that if you add new TEI-encoded articles to the data, their titles will show up automatically. For this app, though, the main page doesn’t need to be created dynamically because it won’t change. At the same time, the controller expects for every page, including the main page, to create a model and pass it through two transformations to produce a view. If would be possible to exempt the main page from being passed through the pipeline, but that would require some fussy adjustments to the controller, and a simpler alternative for this page is to create a dummy model and let the XQuery that creates the view insert the predefined content, which you’ll author directly in HTML. Accordingly, *modules/index.xql*, which creates the model, looks as follows:
+Because the content of the main page in the app you’re creating is static, the distinction between the model and the view is less obvious than with pages like the list of titles. You want the list of titles to be created dynamically so that if you add new TEI-encoded articles to the data, their titles will show up automatically. For this app, though, the main page doesn’t need to be created dynamically because it won’t change. At the same time, the controller expects for every page, including the main page, to create a model and pass it through two transformations to produce a view. It would be possible to exempt the main page from being passed through the pipeline, but that would require some fussy adjustments to the controller, and a simpler alternative for this page is to create a dummy model and let the XQuery that creates the view insert the predefined content, which you’ll author directly in HTML. Accordingly, *modules/index.xql*, which creates the model, looks as follows:
 
 ```xquery
 xquery version "3.1";
@@ -41,7 +41,7 @@ Site landing page
 </m:index>
 ```
 
-The controller needs to pass well-formed XML in the model namespace into *views/index-to-html.xql*, but the content of that XML doesn’t matter because you aren’t going to use it. Among other things, this means that the phrase “Site landing page” is arbitrary, and you can replace it with any content you’d like.
+The controller needs to pass well-formed XML in the model namespace into *views/index-to-html.xql*, but the content of that XML doesn’t matter because you aren’t going to use it. Among other things, this means that the phrase “Site landing page” is arbitrary, and you can replace it with any content. It will not appear on your site landing page, though, so only add placeholder text here.
 
 ## Creating the view
 
