@@ -96,11 +96,7 @@ else
     if (not(contains($exist:resource, '.')))
     then
         <dispatch xmlns="http://exist.sourceforge.net/NS/exist">
-            <forward url="{concat($exist:controller, '/modules', $exist:path, '.xql')}">
-                <add-parameter name="exist:root" value="{$exist:root}"/>
-                <add-parameter name="exist:controller" value="{$exist:controller}"/>
-                <add-parameter name="exist:prefix" value="{$exist:prefix}"/>
-            </forward>
+            <forward url="{concat($exist:controller, '/modules', $exist:path, '.xql')}"/>
             <view>
                 (:transformation to html is different for different modules:)
                 <forward url="{concat($exist:controller, '/views/', $exist:path, '-to-html.xql')}"/>
@@ -116,8 +112,8 @@ else
 Now that your app has a controller, let’s break it down into human language. You declare some variables, some of which are included by default in your eXist-db instance, while others are strings or URLs that you fetch or construct using functions. We’ll talk about how to use those later. Most of the work of the controller happens in an `if/then/else` statement that evaluates a URL and acts in different ways according to whether the URL is empty, is present but does not contain a dot, or contains a dot. Here are the details:
 
 * If the query hasn’t asked for a page by filename (`$exist:resource eq ''`), the controller will redirect the user to `index`, a main page that you’ll add to the app at a later stage.
-* If there is a filename and it doesn't contain a dot (`(if (not(contains($exist:resource, '.')))`), then you forward the request to a URL you construct. The new URL you construct is *{your app’s base URL}/modules/{user input}.xql*. This means that if you go to our browser and type the app’s base URL plus `/titles`, the controller will look in the *modules* subdirectory for a file with a name formed by appending the filename extension *.xql* to the request. For example, if your app is called *hoaXed* and you enter *http://localhost:8080/exist/apps/hoaXed/titles* into the browser address bar, the controller will access and execute the *modules/titles.xql* file you just wrote. As part of making that request, the controller passes some parameters (named values), and we’ll say more about those later. *modules/titles.xql* creates the model, and the `<view>` part of the controller then forwards the model to the XQuery that will transform it into the view. This forwarding of the output of *modules/titles.xql* into the inputof *views/titles-to-html.xql* is the API POST call we mentioned earlier. It constructs the name of the XQuery that creates the view by looking in the *views* subdirectory and appending the string *-to-html.xql* to the name requested in the original query. 
-* The final `else` handles non-XQuery files, such as CSS and images, all of which will contain a dot before the filename extension. The controller receives *all* requests; the preceding clause assumed that requests without a dot were for XQuery files in the *modules* subdirectory, and this clause says that anything with a dot in it (that is, with a filename extension) should be returned exactly as requested. Users won’t request CSS or image files directly, but the HTML constructed for the view might link to those files, so the controller needs to know to return them without rewriting the URL.
+* If there is a filename and it doesn't contain a dot (`(if (not(contains($exist:resource, '.')))`), then you forward the request to a URL you construct. The new URL you construct is *{your app’s base URL}/modules/{user input}.xql*. This means that if you go to our browser and type the app’s base URL plus `/titles`, the controller will look in the *modules* subdirectory for a file with a name formed by appending the filename extension *.xql* to the request. For example, if your app is called *hoaXed* and you enter *http://localhost:8080/exist/apps/hoaXed/titles* into the browser address bar, the controller will access and execute the *modules/titles.xql* file you just wrote. *modules/titles.xql* creates the model, and the `<view>` part of the controller then forwards the model to the XQuery that will transform it into the view. This forwarding of the output of *modules/titles.xql* into the input of *views/titles-to-html.xql* is the API POST call we mentioned earlier. It constructs the name of the XQuery that creates the view by looking in the *views* subdirectory and appending the string *-to-html.xql* to the name requested in the original query. 
+* The final `else` handles non-XQuery files, such as CSS and images, all of which will contain a dot before the filename extension. The controller receives *all* requests; the preceding clause assumed that requests without a dot were for XQuery files in the *modules* subdirectory, and this clause says that anything with a dot in it (that is, with a filename extension) should be returned exactly as requested. Users won’t normally request CSS or image files directly, but the HTML constructed for the view might link to those files, so the controller needs to know to return them without rewriting the URL.
 
 When users ask for a URL like <http://localhost:8080/exist/apps/hoaXed/titles>, they specify one file by name (*titles* with no preceding subdirectory and no filename extension) and the controller transforms the request to *modules/titles.xql* and then forwards the output of that XQuery to *views/titles-to-html.xql*, the output of which is finally rendered in the browser window as the output of the request. This is URL rewriting: the user doesn’t see any changes to the browser address bar even as the database parses the original request to create two new URLs  (one for the model and one for the view) to access and execute code.
 
@@ -131,7 +127,7 @@ You should see a blank webpage, as shown in the left side of the image above. De
 
 ### Debugging the transformation
 
-You want the output to be a list of HTML-tagged titles, and not a blank page, and you can use Developer Tools ([available in all browsers](https://www.computerhope.com/issues/ch002153.htm)) to view the HTML underlying this blank page as a way of learning the source of the incorrect output. The screenshot above shows a single `<html:section>` that contains a single empty `<html:ul>`. This isn’t everything you want, but it does tell you a lot of great information. Most importantly, it tells you that 1) the pipeline you created using the controller is functioning, since you see an HTML fragment using elements you wrote in our view XQuery, and 2) you are created a `<ul>` wrapper for a list of titles, but it unexpectedly contains no list items. You can further confirm that:
+You want the output to be a list of HTML-tagged titles, and not a blank page, and you can use Developer Tools ([available in all browsers](https://www.computerhope.com/issues/ch002153.htm)) to view the HTML underlying this blank page as a way of learning the source of the incorrect output. The screenshot above shows a single `<html:section>` that contains a single empty `<html:ul>`. This isn’t everything you want, but it does tell you a lot of great information. Most importantly, it tells you that 1) the pipeline you created using the controller is functioning, since you see an HTML fragment using elements you wrote in your view XQuery, and 2) you are created a `<ul>` wrapper for a list of titles, but it unexpectedly contains no list items. You can further confirm that:
 
 * The output of the model module *titles.xql* is providing titles. You can see that by running it manually in VSCode, bypassing the controller.
 * The controller is connecting the model to the view. You know this because you’re seeing the `<html:section>` and `<html:ul>` elements that *titles-to-html.xql* creates.
@@ -167,24 +163,24 @@ HTML rendering begins here
 </html:section>
 ```
 
-You copied the FLWOR loop directly from the *tmp* file you were using before, where you passed one element into another element using a variable. In your temporary version `$data` was an element of type `<m:list>`, but in *titles-to-html.xql* you declare the type of the `$data` variable as `document-node()` rather than as an element. By changing the datatype of the variable from an element to a document node, you introduced an extra path step that is making your XPath no longer correct. While this kind of mistake may be difficult to detect, it is easy to fix: you can either update your XPath to add the additional step or you can change the type of `$data` to pass and receive an element instead of a document node. You’re going to change the XPath because it’s best to keep these outputs as documents rather than elements or fragments (for API reasons you’ll learn about later).
+You copied the FLWOR loop directly from the *tmp* file you were using before, where you passed one element into another element using a variable. In your temporary version `$data` was an element of type `<m:list>`, but in *titles-to-html.xql* you declare the type of the `$data` variable as `document-node()` rather than as an element. By changing the datatype of the variable from an element to a document node, you introduced an additional path step that is making your XPath no longer correct. While this kind of mistake may be difficult to detect, it is easy to fix: you can either update your XPath to add the additional step or change the type of `$data` to pass and receive an element instead of a document node. You’re going to change the XPath because it’s best to keep these outputs as documents rather than elements or fragments (for API reasons you’ll learn about later).
 
 To fix the code, then, in the line that currently reads:
 
 ```xquery
 for $item in $data/m:item
 ```
-we change `/` to `//` to produce:
+change `/` to `//` to produce:
 
 ```
 for $item in $data//m:item
 ```
 
-The original `/` said to look only at children of whatever `$data` is; the new `//` says to look at all descendants of `$data`, all the way down the document tree, to the expression will find the list items no matter where they’re located in the document. Once you’ve saved this change, when you try accessing <http://localhost:8080/exist/apps/hoaXed/titles> again you should see something like:
+The original `/` said to look only at children of whatever `$data` is; the new `//` says to look at all descendants of `$data`, all the way down the document tree, which means that the expression will find all list items no matter where they’re located in the document. Once you’ve saved this change, when you try accessing <http://localhost:8080/exist/apps/hoaXed/titles> again you should see something like:
 
 <img width="842" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/6cf5ec2b-cf67-4d7c-abab-5a6cb8ca792e">
 
-Depending on your choice of browser you may seem some extraneous information at the bottom, below the list, which you can ignore for now. If you’re not seeing the list formatted this way, take some time to troubleshoot before you fork this branch. 
+Depending on your choice of browser you may see some extraneous information at the bottom, below the list, which you can ignore for now. If you’re not seeing the list formatted this way, take some time to troubleshoot before you fork this branch. 
 
 ## Challenge questions
 
