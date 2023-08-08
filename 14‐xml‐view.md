@@ -1,0 +1,3 @@
+- this is a really easy feature add
+- mostly an opportunity to explain why we don't have a documented API endpoint for XML data– between eXist-db REST and GitHub, we decided not to prioritize API accessibility for raw XML data. It wasn’t a research priority for us either.
+- resources on API accessibility for raw XML?
