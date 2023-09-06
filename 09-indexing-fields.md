@@ -22,14 +22,20 @@ In this lesson you’ll create a table that lists all places mentioned in your c
 
 <img width="591" alt="Screen Shot 2023-09-06 at 2 00 32 PM" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/6233052/9e0fe6d8-966c-4cfb-82b4-e172c6463eb2">
 
-The table is built from a *gazetteer*[^1], a TEI document that contains `<place>` elements structured like the following:
+The table is built from a *gazetteer* (this is the standard term for a reference list of places with additional information; the TEI calls it a *placeography*), a TEI document that contains `<place>` elements structured like the following:
 
-[^1]: *Gazetteer* is the standard term for a reference list of places with additional information. The TEI calls it a *placeography*.
+```xml
+<place xml:id="drumhead" type="haunted_house">
+  <placeName>Drumhead</placeName>
+  <location>
+    <geo>55.97713888888889 -4.664861111111112</geo>
+  </location>
+</place>
+```
 
+The `<geo>` element contains two white-space separated numerical values, and the TEI here follows 1984 World Geodetic System ([WGS84](https://gisgeography.com/wgs84-world-geodetic-system/)), where the first value is the latitude and second is the longitude. Both values are represented by *decimal degrees* (WGS84 also permits [degree/minute/second notation](https://gisgeography.com/decimal-degrees-dd-minutes-seconds-dms/)), and the number of digits to the right of the decimal point varies from 4 to 15. That variation in our data came about because we created it manually and our sources varied in their precision, and if you were to retrieve and render those values as they appear, you would wind up with a ragged layout in your table. You can improve the appearance of the table by retrieving the values and normalizing the widths, padding short values with zeroes and truncating long values, so that once you specify in your CSS that the latitude and longitude cells should be right-aligned, all values in those columns will be aligned at the decimal point because they have the same number of digits to the right.
 
-NB: TEI follows 1984 World Geodetic System (WGS84), where first is latitude and second is longitude.
-
-In this lesson you’ll use an eXist-db field to create a table of places in which you’ll format longitude and latitude values to a uniform length after the decimal point. The raw longitude and latitude values in the corpus are combined in a single `<geo>` element, have anywhere from 4 to 15 digits after the decimal point, and if you were to retrieve and render those values as they appear, you would wind up with a ragged layout in your table. You could improve the appearance of the table by retrieving the values and 
+# RESUME HERE
 
 Using fields and indexing
 Lesson on the index by starting to write fields in collection.xconf to shorten latitude and longitude in places.xql (create collection.xconf)
