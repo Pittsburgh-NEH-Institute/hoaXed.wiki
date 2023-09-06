@@ -65,10 +65,58 @@ Much of this should look familiar by this stage, as we’re reusing a lot of cod
 
 ## Challenge question
 
-What happens here when an entry’s parent node doesn’t have a `tei:placeName` element? What might that mean for future processing?
+What happens here when an entry’s parent node doesn’t have a `tei:placeName` element? What might that mean for future processing? How do we decide when to use empty elements for missing data?
 
+# `people.xql`
+
+```
+xquery version "3.1";
+(:=====
+Declare namespaces
+=====:)
+declare namespace hoax = "http://www.obdurodon.org/hoaxed";
+declare namespace m = "http://www.obdurodon.org/model";
+declare namespace tei = "http://www.tei-c.org/ns/1.0";
+declare namespace html="http://www.w3.org/1999/xhtml";
+(:=====
+Declare global variables to path
+=====:)
+declare variable $exist:root as xs:string := 
+    request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string := 
+    request:get-parameter("exist:controller", "/hoaXed");
+declare variable $path-to-data as xs:string := 
+    $exist:root || $exist:controller || '/data';
+declare variable $pros as xs:string := $exist:root || $exist:controller || '/data/aux_xml/persons.xml';
+
+
+<m:persons>
+{
+    for $person in doc($pros)/descendant::tei:listPerson/*
+    let $surname := $person/tei:persName/tei:surname
+    let $forename := $person/tei:persName/tei:forename => string-join(' ')
+    let $abt := $person//tei:bibl ! normalize-space(.)
+    let $job := $person//tei:occupation ! normalize-space(.)
+    let $role := $person/@role ! string()
+    let $gm := $person/@sex ! string()
+    return
+        <m:entry>
+            <m:name>{string-join(($surname, $forename), ', ')}</m:name>
+            <m:about>{$abt}</m:about>
+            <m:job>{$job}</m:job>
+            <m:role>{$role}</m:role>
+            <m:gm>{$gm}</m:gm>
+        </m:entry>
+}
+</m:persons>
+```
+
+Our prosopography entries have a less hierarchical structure anyway, so this relatively flat data is sufficient to capture all relevant information. In the `<m:name>` element we are doing some string surgery on the surname and forename. While we could do this in the variable declaration above, we chose to separate them so they are usable independently in the future. We may want to sort entries by surname, for example, and having that data available independently is important.
 
 # Building the views
+
+To display this data, we want to use an HTML table. A table is a type of data visualization, so it is important to understand the implicit effects of showing the data to a user in this way. If there are places or people who have an outsize representation in the actual corpus, that information will not be present when you give a list of every person and place mentioned. In future iterations of this visualization, perhaps it could be worthwhile to consider adding calculated counts for each mention or reference. There is not a neutral or universally “true” way to display data, including in a table, so bear that in mind as you choose the order and presentation of this information.
+
 ## *typeswitch*
 
 
