@@ -11,7 +11,8 @@ How do we conceptualize “minumum” and “viable” for this project? This is
 In this stage, you will create the MVP for two new features that will eventually contribute to our map visualization and prosopography reading annotations in the final product. By developing the model to source, format, and display the information in the `persons.xml` and `places.xml` data files, we are creating the first usable resource on our way to creating advanced features that support research objectives.
 
 # Goals
-- Create human-readable tables to display prosopography and gazetteer data
+- Create human-readable tables to facilitate data exploration of the prosopography and gazetteer
+- Lay groundwork for future features like reading view and maps
 - Learn `typeswitch`, an XQuery expression used in many of the *view* modules in this application
 
 # Building the model
@@ -115,9 +116,13 @@ Our prosopography entries have a less hierarchical structure anyway, so this rel
 
 # Building the views
 
-To display this data, we want to use an HTML table. A table is a type of data visualization, so it is important to understand the implicit effects of showing the data to a user in this way. If there are places or people who have an outsize representation in the actual corpus, that information will not be present when you give a list of every person and place mentioned. In future iterations of this visualization, perhaps it could be worthwhile to consider adding calculated counts for each mention or reference. There is not a neutral or universally “true” way to display data, including in a table, so bear that in mind as you choose the order and presentation of this information.
+To display this data, we want to use an HTML table. A table is a type of data visualization, so it is important to understand the implicit assumptions you inherit when showing the data to a user in this way. If there are places or people who have an outsize representation in the actual corpus, that information will not be present when you give a list of every person and place mentioned. In future iterations of this visualization, perhaps it could be worthwhile to consider adding calculated counts for each mention or reference. For now, we simply want to be able to answer questions about to whom and where the corpus generally refers, to generate avenues for further data exploration, and to lay the groundwork for enhanced reading and mapping features. There is not a neutral or universally “true” way to display data, including in a table, so bear that in mind as you choose the order and presentation of this information.
 
-## *typeswitch*
+## Using the *typeswitch* expression
+
+Recursive `typeswitch` expressions are a useful XQuery feature that mimics some of the powerful XML-to-XML transformation power of XSLT. It is possible, and in some cases preferable, to use XSLT in your eXist-db application. In this course, we chose to avoid XSLT for teaching purposes, as we did not have time to teach it and it would have been a limiting prerequisite. The recursive *typeswitch* can only match element names, whereas XSLT can effectively match on attributes or element context, making XSLT the more declarative approach. Whether you use XQuery or XSLT is a project-dependent choice, but for most purposes `typeswitch` expressions are able to replicate the speed and ease of XSLT when transforming XML documents. We introduce `typeswitch` here, but use it more extensively in stage [13-reading-view](https://github.com/Pittsburgh-NEH-Institute/hoaXed/wiki/13%E2%80%90reading%E2%80%90view).
+
+We recommend reading **8.4.1 Transforming Data with Recursive Typeswitch** starting on page 179 of _XQuery for Humanists_ before attempting this section. We will follow the same steps they do to construct our view pages, so feel free to use the code examples below as you read along.
 
 
 
