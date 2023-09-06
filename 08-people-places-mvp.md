@@ -4,17 +4,69 @@ In the previous sessions, we created model, view, and wrapper scripts that work 
 
 ## Yet another acronym - MVP
 
-With this framework in place, we can begin to develop features into their “minimum viable product” or MVP form. MVP is a project management term popularized by product managers in the enterprise software field. The idea is that some software products should be built iteratively, with each successive phase of work bringing new value to an already functional product. While the enterprise software approach primarily prefers this for financial reasons, it can be a useful model for humanists because it allows you to troubleshoot as a user of your application. This makes sense because in most cases, you are your own audience. If something doesn’t work well for you, the sooner you can iterate and improve on it, the better.
+With this framework in place, we can begin to develop features into their “minimum viable product” or MVP form. MVP is a project management term popularized by product managers in the enterprise software development field. The idea is that some software products should be built iteratively, with each successive phase of work bringing new value to an already functional product. While this enterprise software development approach primarily prefers this for profit reasons, it can be a useful model for humanists because it allows you to troubleshoot as a user of your application. This makes sense because in most cases, you are (or are part of) your own audience. If something doesn’t work well for you, the sooner you can iterate and improve on it, the better.
 
-How do we conceptualize “minumum” and “viable” for this project? This is completely up to each project's own standards: if you plan to make your MVP available to the public, those two terms will have a significantly different threshold for acceptability. If, like us, you plan to make it available only to your first users (yourself and a team member or colleague), the standards are low. For our project, it was the stage at which a user could reasonably answer a simple research question related to that feature using the web interface. For example, “does the corpus include reference to Charles Dickens?” can be answered after this stage because we developed a feature that exposes the prosipography. 
+How do we conceptualize “minumum” and “viable” for this project? This is completely up to each project’s own standards: if you plan to make your MVP available to the public, those two terms will have a significantly different threshold for acceptability. If, like us, you plan to make it available only to your first users (yourself and a team member or colleague), the standard can be lower. For our project, MVP was the stage at which a user could reasonably answer a simple research question related to that feature using the web interface. For example, “does the corpus include any reference to Charles Dickens?” can be answered after this stage because we developed a feature that exposes the prosopography. 
 
-In this stage, you will create the MVP for two new features that will eventually contribute to our map visualization and prosipography reading annotations in the final product. By developing the model to source, format, and display the information in the `persons.xml` and `places.xml` data files, we are creating the first usable resource on our way to creating advanced features that support research objectives.
+In this stage, you will create the MVP for two new features that will eventually contribute to our map visualization and prosopography reading annotations in the final product. By developing the model to source, format, and display the information in the `persons.xml` and `places.xml` data files, we are creating the first usable resource on our way to creating advanced features that support research objectives.
 
 # Goals
 - Create human-readable tables to display prosopography and gazetteer data
 - Learn `typeswitch`, an XQuery expression used in many of the *view* modules in this application
 
 # Building the model
+
+To start building the model, I first revisited the data in my prosopography and gazetteer files to determine what information and structure would be most useful. I settled on a model that treated each individual and place as a single entity, but for more hierarchical data, you may need to represent the relationships in a more complex way. We give one example of this in the model for gazetteer, as places can sometimes have a “parent place”. When creating the model, we want to think about which data are relevant to the research and features we want to build. If the information is not present in the XML files, this is a good moment to revisit markup and create that data.
+
+## `places.xql`
+
+```
+xquery version "3.1";
+(:=====
+Declare namespaces
+=====:)
+declare namespace hoax = "http://www.obdurodon.org/hoaxed";
+declare namespace m = "http://www.obdurodon.org/model";
+declare namespace tei = "http://www.tei-c.org/ns/1.0";
+declare namespace html="http://www.w3.org/1999/xhtml";
+(:=====
+Declare global variables to path
+=====:)
+declare variable $exist:root as xs:string := 
+    request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string := 
+    request:get-parameter("exist:controller", "/hoaXed");
+declare variable $path-to-data as xs:string := 
+    $exist:root || $exist:controller || '/data';
+
+declare variable $gazeteer as document-node() := 
+    doc($exist:root || $exist:controller || '/data/aux_xml/places.xml');
+
+<m:places>{
+for $entry in $gazeteer/descendant::tei:place
+let $place-name as xs:string+ := $entry/tei:placeName ! string()
+let $geo as element(tei:geo)? := $entry/tei:location/tei:geo
+let $lat as xs:string := substring-before($geo, " ")
+let $long as xs:string := substring-after($geo, " ")
+let $parent as xs:string? := $entry/parent::tei:place/tei:placeName[1] ! string()
+return
+    <m:placeEntry>
+        {$place-name !  <m:placeName>{.}</m:placeName>}
+        <m:geo>
+            <m:lat>{$lat}</m:lat>
+            <m:long>{$long}</m:long>
+        </m:geo>
+        {$parent ! <m:parentPlace>{.}</m:parentPlace>}
+    </m:placeEntry>
+}</m:places>
+```
+
+Much of this should look familiar by this stage, as we’re reusing a lot of code to declare global variables for paths, using the `m` model namespace, and writing a FLWOR expression. When we declare the `$parent` variable, we are finding the first parent node with XQuery.
+
+## Challenge question
+
+What happens here when an entry’s parent node doesn’t have a `tei:placeName` element? What might that mean for future processing?
+
 
 # Building the views
 ## *typeswitch*
