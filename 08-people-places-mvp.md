@@ -124,6 +124,9 @@ Recursive `typeswitch` expressions are a useful XQuery feature that mimics some 
 
 We recommend reading **8.4.1 Transforming Data with Recursive Typeswitch** starting on page 179 of _XQuery for Humanists_ before attempting this section. We will follow the same steps they do to construct our view pages, so feel free to use the code examples below as you read along.
 
+
+
+
 ```
 xquery version "3.1";
 (:=====
