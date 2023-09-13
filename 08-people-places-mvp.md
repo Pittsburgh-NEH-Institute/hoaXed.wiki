@@ -19,7 +19,7 @@ In this stage, you will create the MVP for two new features that will eventually
 
 To start building the model, I first revisited the data in my prosopography and gazetteer files to determine what information and structure would be most useful. I settled on a model that treated each individual and place as a single entity, but for more hierarchical data, you may need to represent the relationships in a more complex way. We give one example of this in the model for gazetteer, as places can sometimes have a “parent place”. When creating the model, we want to think about which data are relevant to the research and features we want to build. If the information is not present in the XML files, this is a good moment to revisit markup and create that data.
 
-## `places.xql`
+## _places.xql_
 
 ```
 xquery version "3.1";
@@ -68,7 +68,7 @@ Much of this should look familiar by this stage, as we’re reusing a lot of cod
 
 What happens here when an entry’s parent node doesn’t have a `tei:placeName` element? What might that mean for future processing? How do we decide when to use empty elements for missing data?
 
-# `people.xql`
+## _people.xql_
 
 ```
 xquery version "3.1";
@@ -159,7 +159,7 @@ In human language, when this function is invoked, it says “for every child nod
 
 Below is the full set of functions used, including those that add the HTML elements that we excluded above for clarity.
 
-## places-to-html.xql
+## _places-to-html.xql_
 
 ```
 xquery version "3.1";
