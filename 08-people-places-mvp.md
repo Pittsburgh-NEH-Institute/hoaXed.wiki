@@ -124,8 +124,42 @@ Recursive `typeswitch` expressions are a useful XQuery feature that mimics some 
 
 We recommend reading **8.4.1 Transforming Data with Recursive Typeswitch** starting on page 179 of _XQuery for Humanists_ before attempting this section. We will follow the same steps they do to construct our view pages, so feel free to use the code examples below as you read along.
 
+```
+declare function local:dispatch($node as node()) as item()* {
+    typeswitch($node)
+  case text() return $node
+    (: change nothing, return the text:)
+  case element(m:places) return local:table($node)
+    (: apply the local:table function to the m:places elements:)
+        case element(m:placeEntry) return local:row($node)
+    (:apply the local:row function to the m:placeEntry elements:)
+        case element(m:placeName) return local:placeName($node)
+    (: apply the local:placeName function to the m:placeName elements:)
+        case element (m:lat) return local:cell($node)
+    (: apply the local:cell function to the m:lat elements:)
+        case element (m:long) return local:cell($node)
+    (: apply the local:cell function to the m:long elements:)
+        case element (m:parentPlace) return local:cell($node)
+    (: apply the local:cell function to the m:parentPlace elements:)
+        default return local:passthru($node)
+    (: apply the local:passthru function to any elements not addressed 
+     : by a case above :)
+;
+```
 
+On first glance, this looks like a complex function, and it is. The key to its power lies with recursion. Let's take a look at the `local:passthru` function:
 
+```
+declare function local:passthru($node as node()) as item()* {
+    for $child in $node/node() return local:dispatch($child)
+};
+```
+
+In human language, when this function is invoked, it says “for every child node of whatever element is passed to us (down to the very text nodes!), run the `local:dispatch` function with that child node as input.” This function contains our typeswitch expression, so every single element will be checked against the cases we listed. Even for a prosopography with thousands of entries, this code would work to create an HTML table of the data.
+
+Below is the full set of functions used, including those that add the HTML elements that we excluded above for clarity.
+
+## places-to-html.xql
 
 ```
 xquery version "3.1";
