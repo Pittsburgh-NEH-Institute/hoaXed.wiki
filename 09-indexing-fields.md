@@ -1,15 +1,15 @@
 ## Goals
 
-In this lesson you’ll practice creating eXist-db fields and using them in queries.
+In this lesson you’ll practice creating eXist-db fields and using them in queries. You’ll also use Monex, the profiling and debugging utility that comes with eXist-db, to explore your fields.
 
 ## What are fields and why do we use them?
 
 Fields in eXist-db make it possible to connect a transformation of data to an alternative format, so that you can operate with either the original form or the transformation. For example:
 
-* If the `<publisher>` field of a document says “The Times”, you can create an associated field that reads “Times, The”, which you could then use to sort and display a list of publishers is a culturally expected way.
+* If the `<publisher>` element of a document says “The Times”, you can create an associated field that reads “Times, The”, which you could then use to sort and display a list of publishers is a culturally expected way.
 * If the `@when` attribute on a date contains a date in ISO format, such as 2023-08-29, you can create an associated human-readable field that reads “August 29, 2023”. This would let you use the ISO date for sorting in chronological order and the field for rendering the date in a culturally expected way.
 
-You can query for field values, much as you can query for elements in your original source XML, and the query will use eXist-db indexing (if you’ve configured it to do so; see below) for fast retrieval. In the first example above, you might ask to retrieve the fields associated for each publisher, sort them, and render them in a list, and you would do that by asking for the fields instead of for the `<publisher>` elements. You can also query for original values and render associated fields. In the second example above, you can retrieve all dates (in original ISO format), sort them, and then render not the ISO dates, but the associated human-readable field values. Because fields are indexed (which happens automatically when you install an eXist-db app), you can search for documents that match a certain field value and the search will use the fast retrieval supported by eXist-db indexing.
+You can query for field values, much as you can query for elements in your original source XML, and the query will use eXist-db indexing (if you’ve configured it to do so; see below) for fast retrieval. In the first example above, you might ask to retrieve the fields associated for each publisher, sort them, and render them in a list, and you would do that by asking for the fields instead of for the original, unmodified `<publisher>` elements. You can also query for original values and render associated fields. In the second example above, you can retrieve all dates (in original ISO format), sort them, and then render not the ISO dates, but the associated human-readable field values. Because fields are indexed (which happens automatically when you install an eXist-db app), retrieving field information is as fast as retrieving indexed nodes from your original XML source documents.
 
 You could, alternatively, perform the transformations described above on the fly, at query time, without using fields. For example, you could retrieve dates in ISO format, as they appear in the XML source, and transform them a human-readable form before returning a result to your users, and you could retrieve a publisher name like “The Times” and move the definite article to the end, after a comma, after retrieval, before returning the string to your users. So why use a field? The answer is that field values are created just once, during indexing, and they can then be retrieved (or used in searching) without performing any additional transformations. This detail illustrates two advantages of using fields:
 
@@ -102,6 +102,10 @@ The first `<field>` element looks like:
 
 This says that every `<place>` element will have a field called “format-lat”. The value of that field will be computed by navigating from the specific `<place>` to all of its `<location>` children (our schema requires that there be exactly one), and then from the `<location>` to all of its `<geo>` children (also exactly one). It then takes the `<geo>` value, extracts the part before the space (the latitute), and processes it with a user-defined function in the `hoax:` namespace called `round-geo()`. That function is defined in the *modules/functions.xqm* file specified in the `<module>` element, and it performs the required normalization. Because both latitude and longitude are normalized the same way, and the only difference is whether you start with the substring before or after the space character in the `<geo>`, the shared code has been extracted to a single function that you then invoke for both fields. This approach means that if you later decide to change the precision (that is, to normalize to some number of digits other than five), you’ll be able to make the change in one place and it will apply to both latitude and longitude.
 
+## User-defined functions
+
+XPath comes with more than a hundred functions built in, but it isn’t possible for a standard function library to anticipate all needs of all users. For that reason, XQuery allows users to create their own functions, built out of pieces provided by standard XPath and standard XQuery. We’ll explore user-defined functions in more detail in a later lesson, and for this lesson you’ll create a single user-defined function as a way of streamlining the creation of your geographic coordinate fields.
+
 Now create *modules/functions.xqm* with the following content:
 
 ```xquery
@@ -156,30 +160,68 @@ If you click on the “field” link in the right column you should see somethin
 
 ## Using fields
 
-The last step for using fields is retrieving them during a query. If your XQuery retrieves all `<place>` elements and breaks the `<geo>` descendants into latitude and longitude you’ll get the original values and wind up with ragged output. Your query, then, needs to retrieve not the `<geo>` value, but the associated fields that you’ve already created. Because those field values were created during indexing, retrieving them is as fast as retrieving literal data from the source documents.
+The last step for using fields is retrieving them during a query. If your XQuery retrieves all `<place>` elements and breaks the `<geo>` descendants into latitude and longitude you’ll get the original values and wind up with ragged output. Your query, then, needs to retrieve not the `<geo>` value, but the associated fields that you’ve already created. Because those field values were created during indexing, retrieving them is as fast as retrieving literal data from the source documents. The following *modules/places.xql* file does that:
 
-# RESUME HERE
+```xquery
+xquery version "3.1";
+(:=====
+Declare namespaces
+=====:)
+declare namespace hoax = "http://www.obdurodon.org/hoaxed";
+declare namespace m = "http://www.obdurodon.org/model";
+declare namespace tei = "http://www.tei-c.org/ns/1.0";
+declare namespace html="http://www.w3.org/1999/xhtml";
+(:=====
+Declare global variables to path
+=====:)
+declare variable $exist:root as xs:string :=
+    request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string :=
+    request:get-parameter("exist:controller", "/hoaXed");
+declare variable $path-to-data as xs:string :=
+    $exist:root || $exist:controller || '/data';
 
-The field values are logically view, but we treat them like model.
+declare variable $gazeteer as document-node() :=
+    doc($exist:root || $exist:controller || '/data/aux_xml/places.xml');
 
-Reindexing
+<m:places>{
+for $entry in $gazeteer/descendant::tei:place[ft:query(., (), map{'fields':('format-lat','format-long')})]
+let $place-name as xs:string+ := $entry/tei:placeName ! string()
+let $parent as xs:string? := $entry/parent::tei:place/tei:placeName[1] ! string()
+return
+    <m:placeEntry>
+        {$place-name !  <m:placeName>{.}</m:placeName>}
+        <m:geo>
+            <m:lat>{ft:field($entry, 'format-lat')}</m:lat>
+            <m:long>{ft:field($entry, 'format-long')}</m:long>
+        </m:geo>
+        {$parent ! <m:parentPlace>{.}</m:parentPlace>}
+    </m:placeEntry>
+}</m:places>
+```
 
-concepts for review:
-- practicing workflows we use for troubleshooting
+After the usual housekeeping (namespaces, controller variables, path to the data we care about, which in this case is *data/aux_xml/places.xml*) the XQuery retrieves all of the `<place>` elements in the source document with:
 
-concepts to introduce:
-- fields
-- indexing
-- Monex
+```xquery
+$gazeteer/descendant::tei:place[ft:query(., (), map{'fields':('format-lat','format-long')})]
+```
 
-- touch on user-defined functions but save the full explanation for the next tutorial, only write for single input where you assume the precision
+The path expression without the predicate would select all of the `<place>` elements as they appear in the source XML. The `ft:query()` function is used for full-text searching with the Lucene full-text index, and in this case you don’t want to search for specific textual content, but you nonetheless need to engage with the Lucene index in order to retrieve the field values, which were precomputing when the app was installed and indexed. The predicate means that after your path expression selects all of the `<place>` elements you filter them by performing a full-text query, which works as follows:
 
-mistakes we made writing this one:
-- defined context for field too broadly, then too narrowly (originally all TEI documents, should have been looking only at place elements)
-- used arrow operators where bang operators worked
-- forgot a namespace
+* The first argument to `ft:query()` is the thing within which you’re searching (sometimes called the *haystack*). In this case the dot means the current context node, so you’ll apply the predicate to each `<place>` element selected by the path expression, one by one.
+* The second argument to `ft:query()` is the thing you’re searching for (sometimes called the *needle*). If you wanted to filter your `<place>` elements according to their textual content you could specify required content here, but in this case you don’t really want to search for text, and you’re pretending to perform a full-text query only as a way of gaining access to the field values. The second argument is an empty sequence (represented by a pair of parentheses), which means that all context items will match and be selected.
+* The third argument to `ft:query()` is where you specify fields you want to use. Since you plan to use your precomputed formatted latitude and longitude values, you ask for those fields by name, using the `@name` attribute value of the `<field>` element as specified in your *collection.xconf* file. The syntax for this third argument to `ft:query()` is that it is an XPath *map*, specified as `map { name: value }`, where the `name` is the name of what you want to retrieve (in this case fields, a name that eXist-db will recognize) and the value is a sequence of the fields you care about. The name and and the values are strings, and therefore quoted.
 
-mistakes we didn't make but could have:
-- forgetting to rebuild and reinstall after editing the index
-- not checking the index in monex
-- forgetting to turn on VSCode sync
+You operate over the `<place>` elements in your `for` expression by binding the variable name `$entry` to each `<place>`, one at a time. You then extract information from that individual `<place>` using familiar XPath expressions, except that where you create the latitude and longitude information for the model you can use the field values by invoking the `ft:field()` function with two arguments: the item for which you’re retrieving a field (which you’ve associated with the variable `$entry`) and the field you care about at the moment (which is one of the two that you previously retrieved).
+
+As mentioned above, you could, alternatively, have skipped the fields, retrieved the original `<geo>` string, and performed the string surgery and number formatting as you processed the element. The reason that it’s better to precompute a field is that retrieving a field value is fast because the value has been precomputed and indexed, which means that the retrieval is much faster than computing the value on demand.
+
+## Model or view?
+
+Whether, from an abstract perspective, the representation of the geographic coordinates with uniform precision should be part of the model or part of the view might be debated, but in this app the transformed values are necessarily part of the model. The engineering reason for that decision is that field values are retrieved from the source XML when the model is constructed and the view then transforms the model without direct access to the source XML. This means that the precision-normalized field values can be retrieved only when the model is constructed.
+
+## Things to watch out for
+
+* **Reindexing:** Fields are defined in *collection.xconf* and created when eXist-db performs indexing at the time that an app is installed. You create the *collection.xconf* file in the main directory of your app, but during installation eXist-db copies it to a different location before it performs indexing. This means that if you edit *collection.xconf* (for example, to create new fields) it isn’t enough to sync the changed file with your running installation of eXist-db; you also need to ensure that the new *collection.xconf* gets copied to that different location and that eXist-db reindexes your collection. The simplest way to do that is to rebuild the app locally (by typing `ant` in the main directory for your app on the local file system) and reinstall it with the eXist-db package manager.
+* **Element-field relationship:** The Lucene full-text index, which is where fields are defined in *collection.xconf*, binds the definitions particular nodes in the source XML documents. For example, because the `@qname` value of the `<text>` element that contains your `<field>` elements is `place`, the fields are associated with `<place>` elements. This means that the field values can be made accessible when you select `<place>` elements to which you apply `ft:query()` within a predicate. Selecting the correct level for your field means thinking about where you want to use them. For example, if you create the fields for `<geo>` elements you’ll need to select `<geo>` elements, rather than `<place>` elements, before you apply the `ft:query()` function. You can make that work because you can use XPath to navigate from a `<geo>` to its associated `<place>`, but since the model is a sequence of places, we found it most natural to associate the latitude and longitude fields with `<place>` elements in the original XML source.
+* **Incremental development:** If you create the fields all at once at they don’t work you may not know where the error lies. For that reason we started by exploring the XPath needed to create the precision-normalized values (path expression, functions, simple map or arrow operators) in eXide, then created them entirely within *collection.xconf*, and only then broke out the string and number manipulation into a user-defined function in *modules/functions.xqm*. We also verified in Monex that the fields were being created before we tried to retrieve and use them.
