@@ -219,24 +219,66 @@ declare function local:passthru($node as node()) as item()* {
 local:dispatch($data)
 ```
 
-While writing these functions, we used this [Wiki](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations), and you can see the patterns mirrored in the code above. We should discuss how this pattern differs from the pattern in _XQuery for Humanists_.
+While writing these functions, we used this [Wiki](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations), and you can see the patterns mirrored in the code above. Below we discuss how this pattern differs from the pattern in _XQuery for Humanists_.
 
-In the _XQuery for Humanists_ example code (pages 182-191), they declare a single function that includes a FLWOR expression that returns a typeswitch expression with cases for all tei elements 
+In the _XQuery for Humanists_ example code (pages 182-191), they declare a single function that includes a FLWOR expression that returns a typeswitch expression with cases for all the TEI elements they wish to process. In our example, we create functions that hold the “instruction” for each case, along with functions to “dispatch” those instructions and a default “pass thru”. We find this approach more readable as the code becomes longer.
 
-Pass thru strips attributes
+Below is the code we use for the _people-to-html.xql_, notice that we reuse some of the patterns above.
 
-Models: people and places MVP
-Create module files people.xql and places.xql
-Create view files for people.xql and places.xql
-Edit template to add nav menu links
-Development challenge: how should we address gaps in data?
-Typeswitch
+```
+xquery version "3.1";
+(:=====
+Declare namespaces
+=====:)
+declare namespace hoax = "http://www.obdurodon.org/hoaxed";
+declare namespace m = "http://www.obdurodon.org/model";
+declare namespace tei = "http://www.tei-c.org/ns/1.0";
+declare namespace html="http://www.w3.org/1999/xhtml";
 
-concepts to review:
-- using the model namespace
-- using the existing pipeline to create new web pages within the app
+(:=====
+the function request:get-data(); is an eXist-specific XQuery
+function that we use to pass data among XQuery scripts via 
+the controller.
+=====:)
+declare variable $data as document-node() := request:get-data();
 
-concepts to introduce:
-- what is MVP? where does the idea come from?
-- how should I conceptualize the minimum viable version of my “features”
-- typeswitch
+declare function local:dispatch($node as node()) as item()* {
+    typeswitch($node)
+        case text() return $node
+        case element(m:persons) return local:table($node)
+        case element(m:entry) return local:row($node)
+        case element(m:name) return local:cell($node)
+        case element (m:about) return local:cell($node)
+        case element (m:job) return local:cell($node)
+        case element (m:role) return local:cell($node)
+        case element (m:gm) return local:cell($node)
+        default return local:passthru($node)
+};
+
+declare function local:table($node as element(m:persons)) as element(html:table){
+    <html:table>
+    <html:tr>
+        <html:th>Name</html:th>
+        <html:th>About</html:th>
+        <html:th>Job</html:th>
+        <html:th>Role</html:th>
+        <html:th>Sex</html:th>
+    </html:tr>
+    {local:passthru($node)}
+    </html:table>
+};
+declare function local:row ($node as element(m:entry)) as element(html:tr){
+    <html:tr>{local:passthru($node)}</html:tr>
+};
+declare function local:cell ($node as element()) as element(html:td){
+    <html:td>{local:passthru($node)}</html:td>
+};
+declare function local:passthru($node as node()) as item()* {
+    for $child in $node/node() return local:dispatch($child)
+};
+local:dispatch($data)
+```
+
+## Summary
+
+In this section, we cover the concept of MVP (minimum viable product) as a tool for iterative design. We also introduce the `typeswitch` expression in XQuery, which we use to transform data from model to HTML for the view component of our MVC architecture. All code explored in this section is available in the [08-people-places-mvp](https://github.com/Pittsburgh-NEH-Institute/hoaXed/tree/08-people-places-mvp) branch.
