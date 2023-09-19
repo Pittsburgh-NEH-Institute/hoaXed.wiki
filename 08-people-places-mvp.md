@@ -1,4 +1,4 @@
-[ EDITING ]
+[ Review needed ]
 # Review
 In the previous sessions, we created model, view, and wrapper scripts that work together (because of the controller!) to deliver a dynamic HTML page to the user that includes a list of titles. We also created an “index” or home page that users land on, navigation links for our featured modules, and CSS to style the HTML pages.
 
