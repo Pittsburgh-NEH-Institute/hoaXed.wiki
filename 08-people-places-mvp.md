@@ -219,6 +219,12 @@ declare function local:passthru($node as node()) as item()* {
 local:dispatch($data)
 ```
 
+While writing these functions, we used this [Wiki](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations), and you can see the patterns mirrored in the code above. We should discuss how this pattern differs from the pattern in _XQuery for Humanists_.
+
+In the _XQuery for Humanists_ example code (pages 182-191), they declare a single function that includes a FLWOR expression that returns a typeswitch expression with cases for all tei elements 
+
+Pass thru strips attributes
+
 Models: people and places MVP
 Create module files people.xql and places.xql
 Create view files for people.xql and places.xql
