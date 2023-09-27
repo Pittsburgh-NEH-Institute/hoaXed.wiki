@@ -6,19 +6,19 @@ In this lesson you’ll practice creating eXist-db fields and using them in quer
 
 Fields in eXist-db make it possible to create, store, and index (for quick retrieval) a transformed alternative view of some of your source data, so that you can operate with either the original form, as it appears in your source XML, or the transformation. For example:
 
-* If the `<publisher>` element of a document says “The Times”, you can create an associated field that reads “Times, The”, which you could then use to sort and display a list of publishers is a culturally expected way.
+* If the `<publisher>` element of a document says “The Times”, you can create an associated field that reads “Times, The”, which you could then use to sort and display a list of publishers in a culturally expected way.
 * If the `@when` attribute on a date contains a date in ISO format, such as 2023-08-29, you can create an associated field that reads “August 29, 2023”. This would let you use the ISO date for sorting in chronological order and the field for rendering the date in a culturally expected way.
 
 You can query for field values, much as you can query for elements in your original source XML, and the query will use eXist-db indexing (if you’ve configured it to do so; see below) for fast retrieval. In the first example above, you might ask to retrieve the fields associated for each publisher, sort them, and render them in a list, and you would do that by asking for the fields instead of for the original, unmodified `<publisher>` elements. You can also query for original values and render associated fields. In the second example above, you can retrieve all dates (in original ISO format), sort them, and then render not the ISO dates, but the associated human-readable field values. Because indexing happens automatically when you install an eXist-db app, retrieving field information is as fast as retrieving indexed nodes from your original XML source documents.
 
 You could, alternatively, create the alternative formats above on demand at query time, without using fields. For example, you could retrieve dates in ISO format, as they appear in the XML source, and transform them a human-readable form before returning a result to your users, and you could retrieve a publisher name like “The Times” and move the definite article to the end, after a comma, after retrieval, before returning the string to your users. So why use a field? The answer is that field values are created just once, during indexing, and they can then be retrieved (or used in searching) without performing any additional transformations. This detail illustrates two advantages of using fields:
 
-* Performing a transformation once obviously requires less total computation (less total time) that performing it every time you need to render a value.
+* Performing a transformation once obviously requires less total computation (less total time) than performing it every time you need to render a value.
 * End-users don’t see the time it takes to perform an indexing operation, but they do see how long it takes to get a result when they initiate a query. Performing the transformation during indexing time, when users won’t care about how long it takes, means that you don’t have to perform it at query time, and users will appreciate the quicker response time.
 
 ## Rendering latitude and longitude
 
-In this lesson you’ll create a table that lists all places mentioned in your corpus, with table columns for the placename, the latitude and longitude, and, where applicable, a parent (containing) place. The beginning of the resulting table looks like:
+In this lesson you’ll create a table that lists all places mentioned in the corpus, with table columns for the placename, the latitude and longitude, and, where applicable, a parent (containing) place. The beginning of the resulting table looks like:
 
 <img width="591" alt="Screenshot 2023-09-20 at 1 09 36 PM" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/6233052/93d15b33-30b0-44a3-b5cf-a03f19b40848">
 
@@ -208,7 +208,7 @@ After the usual housekeeping (namespaces, controller variables, path to the data
 $gazeteer/descendant::tei:place[ft:query(., (), map{'fields':('format-lat','format-long')})]
 ```
 
-The path expression without the predicate would select all of the `<place>` elements as they appear in the source XML. The `ft:query()` function is used for full-text searching with the Lucene full-text index, and in this case you don’t want to search for specific textual content, but you nonetheless need to engage with the Lucene index in order to retrieve the field values, which were precomputing when the app was installed and indexed. The predicate means that after your path expression selects all of the `<place>` elements you filter them by performing a full-text query, which works as follows:
+The path expression without the predicate would select all of the `<place>` elements as they appear in the source XML. The `ft:query()` function is used for full-text searching with the Lucene full-text index, and in this case you don’t want to search for specific textual content, but you nonetheless need to engage with the Lucene index in order to retrieve the field values, which were precomputed when the app was installed and indexed. The predicate means that after your path expression selects all of the `<place>` elements you filter them by performing a full-text query, which works as follows:
 
 * The first argument to `ft:query()` is the thing within which you’re searching (sometimes called the *haystack*). In this case the dot means the current context node, so you’ll apply the predicate to each `<place>` element selected by the path expression, one by one.
 * The second argument to `ft:query()` is the thing you’re searching for (sometimes called the *needle*). If you wanted to filter your `<place>` elements according to their textual content you could specify required content here, but in this case you don’t really want to search for text, and you’re pretending to perform a full-text query only as a way of gaining access to the field values. The second argument is an empty sequence (represented by a pair of parentheses), which means that all context items will match and be selected.
@@ -219,7 +219,7 @@ You operate over the `<place>` elements in your `for` expression by binding the 
 Not all `<place>` elements in *places.xml* include `<geo>` descendants, and we decided that the table will look best if it includes only
 places that have geocoordinates. For that reason, this XQuery uses the `where` clause to include `<place>` elements only if they have a `<geo>` descendant. We also decided to sort the places by name, and because some `<place>` elements have more than one `<placeName>` child, we use a numerical predicate to specify that we want to sort by the first `<placeName>` child.
 
-As mentioned above, you could, alternatively, have skipped the fields, retrieved the original `<geo>` string, and performed the string surgery and number formatting as you processed the element. The reason that it’s better to precompute a field is that the value has been precomputed and indexed, which means that the retrieval is much faster than computing the value on demand.
+As mentioned above, you could, alternatively, have skipped the fields, retrieved the original `<geo>` string, and performed the string surgery and number formatting as you processed the element. The reason that it’s better to precompute a field is that the value has been indexed, which means that the retrieval is much faster than computing the value on demand.
 
 ## Creating the view (XQuery and CSS)
 
