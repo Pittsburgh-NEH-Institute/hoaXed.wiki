@@ -1,3 +1,8 @@
+[in progress]
+## Goals
+
+This section expands on user-defined functions introduced in stage 9 (09 indexing fields). As we mention there, function libraries offer hundreds of functions, but for your research-oriented edition you may find that you require custom or specific functions which are not offered by a library. In most cases, you will find you develop a function while writing a module, to solve a unique problem you come across. Knowing how to declare and use that function in a separate module that is available to your entire application, not just in the specific feature you're developing then, will help you with consistency and 
+
 XPath function definition: function is defined by its name and its arity (not just name!)
 
 Introduce and explain user-defined functions with functions.xqm
