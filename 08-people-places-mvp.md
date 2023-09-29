@@ -162,9 +162,8 @@ declare variable $pros as xs:string := $exist:root || $exist:controller || '/dat
 {
     for $person in doc($pros)/descendant::tei:person
     let $surname as xs:string? := $person/tei:persName/tei:surname ! string(.)
-    let $forename as xs:string? := if ($person/tei:persName/tei:forename)
-        then  $person/tei:persName/tei:forename => string-join(" ")
-        else ()
+    let $forename as xs:string? := ($person/tei:persName/tei:forename
+        => string-join(' '))[boolean(.)]
     let $abt as xs:string? := $person//tei:bibl ! normalize-space(.)
     let $job as xs:string? := $person//tei:occupation ! normalize-space(.)
     let $role as xs:string? := $person/@role ! string()
@@ -183,7 +182,7 @@ declare variable $pros as xs:string := $exist:root || $exist:controller || '/dat
 
 The model includes one element in the model namespace for each of the five types of information we identified as important for our purposes. Our handling of names merits a couple of comments:
 
-1. Some persons have multiple forenames, and we string-join those across a space character when we declare the `$forename` variable. The `string-join()` function always returns a string, so if a person has no forenames, the value of the `$forename` variable for that person will be an empty string. We actually want it to be an empty sequence, rather than an empty string, so we use a conditional expression to perform the string-joining only if there are `<forename>` elements; otherwise the value will be an empty sequence (spelled `()`).
+1. Some persons have multiple forenames, and we string-join those across a space character when we declare the `$forename` variable. The `string-join()` function always returns a string, so if a person had no forenames and we omitted the `[boolean(.)]` predicate, the value of the `$forename` variable for that person would be an empty string. We actually want it to be an empty sequence, rather than an empty string, for reasons we explain below, and the function `boolean()` evaluates to `false()` for an empty string and `true()` for any non-empty string. This lets us use a predicate to say “select the result of the `string-join()` operation only if it is not an empty string”. There are other ways to implement this logic, but we find the use of `boolean()` easiest to understand.
 1. When we create the `<m:name>` element we string-join the surname and forename across a comma and space. If `$forename` is an empty sequence, there’s nothing to join, so no comma plus space are output. This would not be the case were `$forename` an empty string, which would count as an item for string-join purposes. That difference is why we cared about representing the absence of forenames as an empty sequence, rather than an empty string.
 
 Sample output looks like:
