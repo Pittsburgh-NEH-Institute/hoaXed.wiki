@@ -1,14 +1,14 @@
 ## Review
 
-In earlier sessions we created model, view, and wrapper scripts that work together (because of the controller!) to deliver a dynamic HTML page to the user that includes a list of titles. We also created an “index” or home page that users land on, navigation links for our featured modules, and CSS to style the HTML pages.
+In earlier sessions we created model, view, and wrapper scripts that work together (because of the way the controller coordinates them) to deliver a dynamic HTML page to the user that includes a list of titles. We also created an “index” or home page that users land on, navigation links for other modules, and CSS to style the HTML pages.
 
 ## Yet another acronym - MVP
 
-With this framework in place, we can begin to develop features into their _minimum viable product_ (MVP) form. MVP is a project management term popularized by product managers in the enterprise software development field. The idea is that some software products should be built iteratively, with each successive phase of work bringing new value to an already functional product. While enterprise software development prefers this iterative approach primarily for profit reasons, it can be a useful model for humanists because it allows you to troubleshoot your work step by step from the perspective of a user of your application. This makes sense because in most cases you are (or are part of) your own audience. If something doesn’t work well for you, the sooner you can improve on it, the better.
+With this framework in place, we can begin to develop features into their _minimum viable product_ (MVP) form. MVP is a project management term popularized by product managers in the enterprise software-development field. The idea is that it can be useful to build some software products iteratively, with each successive phase of work bringing new value to an already functional product. While enterprise software development prefers this iterative approach primarily for profit reasons, it can be a useful model for humanists because it allows you to troubleshoot your work step by step from the perspective of a user of your application. This makes sense because in most cases you are (or are part of) your own audience. If something doesn’t work well for you, the sooner you can improve on it, the better.
 
-How do we understand the _minimum_ and _viable_ parts of MVP in the context a project? This is completely up to each project’s requirements: if you plan to make your MVP available to the public, those two terms will have a fairly high threshold for acceptability. If, like us, you plan to make your MVP available only to team members, the standard can be lower. For our project we defined MVP as the stage at which a user could reasonably answer a simple research question related to that feature using the web interface. For example, “Does the corpus include any reference to Charles Dickens?” can be answered after this stage because we developed a feature that exposes the prosopography. 
+How we understand the _minimum_ and _viable_ parts of MVP in the context a project depends on each project’s requirements. If you plan to make your MVP available to the public, those two terms will have a fairly high threshold for acceptability. If, like us, you plan to make your MVP available only to team members, the standard can be lower. For our project we defined MVP as the stage at which a user could reasonably answer a simple research question related to that feature using the web interface. For example, “Does the corpus include any reference to Charles Dickens?” can be answered after this stage because we developed a feature that exposes the prosopography. 
 
-In the present lesson you will create the MVP for two new features, one that will eventually contribute to the map visualization and the other to the prosopography reading annotations in the final product. By developing the model to source, format, and display the information in the *persons.xml* and *places.xml* data files, you’ll create first usable resources on the way to deploying richer, more advanced features that support research objectives.
+In the present lesson you will implement an MVP for two new features, one that will eventually contribute to the map visualization and the other to the prosopography reading annotations in the final product. By developing the model to source, format, and display the information in the *persons.xml* and *places.xml* data files, you’ll create first usable resources on the way to deploying richer, more advanced features that support research objectives.
 
 ## Goals
 
@@ -37,7 +37,7 @@ The _places.xml_ file contains entries like:
 </place>
 ```
 
-All `<place>` elements have one or more `<placeName>` children. The `<location>` is optional, but if it is present, it has a single `<geo>` child that contains a space-separated pair of numerical values, the first representing the latitude of the place and the second the longitude. `<place>` elements may be nested inside other `<place>` elements where the outer place (such as city) contains the inner place (such as a building). We’ll say more about the structure of `<place>` elements in the next lesson, but the preceding information is enough to develop an MVP perspective.
+All `<place>` elements have one or more `<placeName>` children. The `<location>` is optional, but if it is present, it has a single `<geo>` child that contains a whitespace-separated pair of numerical values, the first representing the latitude of the place and the second the longitude. `<place>` elements may be nested inside other `<place>` elements where the outer place (such as city) contains the inner place (such as a building). We’ll say more about the structure of `<place>` elements in the next lesson, but the preceding information is enough to develop an MVP perspective.
 
 ### _places.xql_
 
@@ -89,7 +89,7 @@ Much of this should look familiar by this stage, as we’re reusing a lot of cod
 1. A place must have at least one `<placeName>` element and may have more. The XPath expression selects all such elements and uses the simple mapping operator (`!`) to compute the string value of each of them.
 1. The `element(geo)?` construction says that the item, if present, must be an element of type `<geo>` in the TEI namespace, and there cannot be more than one. We could, alternatively, have specified just `element()` as the datatype, which would have matched any element, but there’s no reason not to use the strictest available datatyping, which provides the greatest protection against error. (Well … almost no reason. Stricter datatypes may impose a performance penalty, so our practice is to start with strict typing and consider relaxing it only if we notice meaningful performance problems.)
 1. We use `substring-before()` and `substring-after()` to break the `<geo>` value into separate strings for latitude and longitude.
-1. Since not all places have parent places, we make `$parent` optional.
+1. Since not all places have parent places, we make `$parent` optional. But because a parent place may have more than one `<placeName>`, we use a numerical predicate to say that for this purpose we want only the first `<placeName>`.
 
 Sample model output looks like:
 
@@ -182,7 +182,7 @@ declare variable $pros as xs:string := $exist:root || $exist:controller || '/dat
 
 The model includes one element in the model namespace for each of the five types of information we identified as important for our purposes. Our handling of names merits a couple of comments:
 
-1. Some persons have multiple forenames, and we string-join those across a space character when we declare the `$forename` variable. The `string-join()` function always returns a string, so if a person had no forenames and we omitted the `[boolean(.)]` predicate, the value of the `$forename` variable for that person would be an empty string. We actually want it to be an empty sequence, rather than an empty string, for reasons we explain below, and the function `boolean()` evaluates to `false()` for an empty string and `true()` for any non-empty string. This lets us use a predicate to say “select the result of the `string-join()` operation only if it is not an empty string”. There are other ways to implement this logic, but we find the use of `boolean()` easiest to understand.
+1. Some persons have multiple forenames, and we string-join those across a space character when we declare the `$forename` variable. The `string-join()` function always returns a string, so if a person had no forenames and we omitted the `[boolean(.)]` predicate, the value of the `$forename` variable for that person would be an empty string. We actually want it to be an empty sequence, rather than an empty string, for reasons we explain below, and the function `boolean()` evaluates to `false()` for an empty string and `true()` for any non-empty string. This lets us use a predicate to say “select the result of the `string-join()` operation only if it is not an empty string (otherwise the result is an empty sequence)”. There are other ways to implement this logic, but we find the use of `boolean()` easiest to understand.
 1. When we create the `<m:name>` element we string-join the surname and forename across a comma and space. If `$forename` is an empty sequence, there’s nothing to join, so no comma plus space are output. This would not be the case were `$forename` an empty string, which would count as an item for string-join purposes. That difference is why we cared about representing the absence of forenames as an empty sequence, rather than an empty string.
 
 Sample output looks like:
@@ -220,36 +220,32 @@ We decided to display this data in an HTML table with one column for each of the
 
 ## Using the XQuery `typeswitch` expression
 
-Recursive `typeswitch` expressions are a useful XQuery feature that mimics some of the XML-to-XML transformation power of XSLT. It is possible, and in some cases preferable, to use XSLT in your eXist-db application. In the Institute for which we developed this project we chose to avoid using XSLT because we did not have time to teach it adequately and it would therefore have become a limiting prerequisite. Like XSLT templates, recursive `typeswitch` statements let you declare how you want to process specific element types, with the limitation that recursive *typeswitch* can match only element names, while XSLT can incorporate predicates into its `@match` attributes. Whether you use XQuery or XSLT is a project-dependent choice, but for many purposes, including this project, `typeswitch` expressions are able to replicate the speed and ease of XSLT when transforming XML documents. We introduce `typeswitch` here, and then use it more extensively in stage [13-reading-view](https://github.com/Pittsburgh-NEH-Institute/hoaXed/wiki/13%E2%80%90reading%E2%80%90view).
+Recursive `typeswitch` expressions are a useful XQuery feature that mimics some of the XML-to-XML transformation power of XSLT. It is possible, and in some cases preferable, to use XSLT in your eXist-db application. In the Institute for which we developed this project we chose to avoid using XSLT because we did not have time to teach it adequately and it would therefore have become a limiting prerequisite. Like XSLT templates, recursive `typeswitch` statements let you declare how you want to process specific element types, with the limitation that recursive *typeswitch* can match only node types and element names, while XSLT can incorporate predicates into its `@match` attributes. Whether you use XQuery or XSLT is a project-dependent choice, but for many purposes, including this project, `typeswitch` expressions are able to replicate the speed and ease of XSLT when transforming XML documents. We introduce `typeswitch` here, and then use it more extensively in stage [13-reading-view](https://github.com/Pittsburgh-NEH-Institute/hoaXed/wiki/13%E2%80%90reading%E2%80%90view).
 
 We recommend reading **8.4.1 Transforming Data with Recursive Typeswitch** starting on page 179 of _XQuery for humanists_ before proceeding in this section. We will follow the same steps they do to construct our view pages, but our code differs in places, so feel free to compare the code examples below to those in _XQuery for humanists_ as you read along.
 
-# RESUME HERE (djb)
-
-```
+```xquery
 declare function local:dispatch($node as node()) as item()* {
-    typeswitch($node)
-  case text() return $node
-    (: change nothing, return the text:)
-  case element(m:places) return local:table($node)
-    (: apply the local:table function to the m:places elements:)
-        case element(m:placeEntry) return local:row($node)
-    (:apply the local:row function to the m:placeEntry elements:)
-        case element(m:placeName) return local:placeName($node)
-    (: apply the local:placeName function to the m:placeName elements:)
-        case element (m:lat) return local:cell($node)
-    (: apply the local:cell function to the m:lat elements:)
-        case element (m:long) return local:cell($node)
-    (: apply the local:cell function to the m:long elements:)
-        case element (m:parentPlace) return local:cell($node)
-    (: apply the local:cell function to the m:parentPlace elements:)
-        default return local:passthru($node)
-    (: apply the local:passthru function to any elements not addressed 
-     : by a case above :)
+  typeswitch($node)
+    case text() return $node (: change nothing, return the text:)
+    case element(m:places) return local:table($node) (: apply the local:table function to an m:places element:)
+    case element(m:placeEntry) return local:row($node) (:apply the local:row function to an m:placeEntry element:)
+    case element(m:placeName) return local:placeName($node) (: apply the local:placeName function to an m:placeName element:)
+    case element (m:lat) return local:cell($node) (: apply the local:cell function to an m:lat element:)
+    case element (m:long) return local:cell($node) (: apply the local:cell function to an m:long element:)
+    case element (m:parentPlace) return local:cell($node) (: apply the local:cell function to an m:parentPlace element:)
+    default return local:passthru($node) 
+      (: apply the local:passthru function to any element not matched by a case statement above :)
 ;
 ```
 
-On first glance, this looks like a complex function, and it is. The key to its power lies with recursion. Let's take a look at the `local:passthru` function:
+First let’s look at the function *signature*, that is, the function name, the type of input it accepts (called the function (parameters), and the type of result it produces. XQuery pre-declares the `local:` namespace`, which means that you can use it without declaring it yourself, and it’s the customary namespace for functions that are used only in a single file. The `local:dispatch()` function expects a single node (or any type) as its input and it returns zero or more items. `item()` is the most general datatype, so the `local:dispatch()` function can ultimately return one or more nodes or atomic values of any type.
+
+The `local:dispatch()` function invokes a `typeswitch` expression, which tests the type of a node and either outputs it directly (if it’s a text node) or applies another function to it. Our goal, then, is to use `typeswitch` to process every node in the model namespace by passing that node to a *helper function* that will transform it to an appropriate HTML node. Several types of nodes in the model namespace are transformed in the same way; specifically, latitude, longitude, and parent place are all handled by the same `local:cell()` function, and by saying “invoke the `local:cell()` function for all of these types” we can avoid having to repeat the code for each one separately. 
+
+The way we get `typeswitch` to see and process every node in the model is to use recursion. That is, we tell it to process the root of the model ourselves, it invokes a helper function, and that and all other helper functions process a particular node type and, among other things, apply `local:dispatch()` to its child nodes. This is called a *tree traversal*, that is, every time our XQuery sees a node it processes it *and* reapplies `local:dispatch()` to process its child nodes, stopping only when there are no children. 
+
+Let’s take a look at the `local:passthru` function:
 
 ```
 declare function local:passthru($node as node()) as item()* {
@@ -257,13 +253,21 @@ declare function local:passthru($node as node()) as item()* {
 };
 ```
 
-In human language, when this function is invoked, it says “for every child node of whatever element is passed to us (down to the very text nodes!), run the `local:dispatch` function with that child node as input.” This function contains our typeswitch expression, so every single element will be checked against the cases we listed. Even for a prosopography with thousands of entries, this code would work to create an HTML table of the data.
+In human language, when this function is invoked, it says “for every child node of whatever node is passed to us (down to the very text nodes!), run the `local:dispatch()` function with that child node as input.” The `local:dispatch()` function contains our `typeswitch` expression, so every node processed by `local:passthru()` will be forwarded to `local:dispatch()`, where it will be checked against the cases we listed. Even for a prosopography with thousands of entries, this code would work to create an HTML table of the data.
 
-Below is the full set of functions used, including those that add the HTML elements that we excluded above for clarity.
+We also need to create our helper functions. Here’s the one for latitude, longitude, and parent places; it creates an HTML table cell (a `<td>` element) and then applies `local:passthru()` to all of the children:
+
+```xquery
+declare function local:cell ($node as element()) as element(html:td){
+  <html:td>{local:passthru($node)}</html:td>
+};
+```
+
+Below is the complete XQuery file that creates the view for places:
 
 ## _places-to-html.xql_
 
-```
+```xquery
 xquery version "3.1";
 (:=====
 Declare namespaces
@@ -281,51 +285,57 @@ the controller.
 declare variable $data as document-node() := request:get-data();
 
 declare function local:dispatch($node as node()) as item()* {
-    typeswitch($node)
-        case text() return $node
-        case element(m:places) return local:table($node)
-        case element(m:placeEntry) return local:row($node)
-        case element(m:placeName) return local:placeName($node)
-        case element (m:lat) return local:cell($node)
-        case element (m:long) return local:cell($node)
-        case element (m:parentPlace) return local:cell($node)
-        default return local:passthru($node)
+  typeswitch($node)
+    case text() return $node
+    case element(m:places) return local:table($node)
+    case element(m:placeEntry) return local:row($node)
+    case element(m:placeName) return local:placeName($node)
+    case element (m:lat) return local:cell($node)
+    case element (m:long) return local:cell($node)
+    case element (m:parentPlace) return local:cell($node)
+    default return local:passthru($node)
 };
 
 declare function local:table($node as element(m:places)) as element(html:table){
-    <html:table id="places">
-        <html:tr>
-            <html:th>Placename</html:th>
-            <html:th>Latitude</html:th>
-            <html:th>Longitude</html:th>
-            <html:th>Parent place</html:th>
-        </html:tr>
-        {local:passthru($node)}
+  <html:table id="places">
+    <html:tr>
+      <html:th>Placename</html:th>
+      <html:th>Latitude</html:th>
+      <html:th>Longitude</html:th>
+      <html:th>Parent place</html:th>
+    </html:tr>
+    {local:passthru($node)}
     </html:table>
 };
 declare function local:row ($node as element(m:placeEntry)) as element(html:tr){
-    <html:tr>{local:passthru($node)}</html:tr>
+  <html:tr>{local:passthru($node)}</html:tr>
 };
 declare function local:cell ($node as element()) as element(html:td){
-    <html:td>{local:passthru($node)}</html:td>
+  <html:td>{local:passthru($node)}</html:td>
 };
 declare function local:placeName($node as element(m:placeName)) as element(html:td)? {
-    if (not($node/preceding-sibling::m:placeName))
-    then 
-        <html:td>{string-join($node/../m:placeName, "; ")}</html:td>
-    else ()
+  if (not($node/preceding-sibling::m:placeName))
+  then 
+    <html:td>{string-join($node/../m:placeName, "; ")}</html:td>
+  else ()
 };
 declare function local:passthru($node as node()) as item()* {
-    for $child in $node/node() return local:dispatch($child)
+  for $child in $node/node() return local:dispatch($child)
 };
+
 local:dispatch($data)
 ```
 
-While writing these functions, we used this [Wiki](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations), and you can see the patterns mirrored in the code above. Below we discuss how this pattern differs from the pattern in _XQuery for Humanists_.
+While writing these functions, we used [Wiki](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations) as our guide, and you can see the patterns from that site mirrored in the code above. Below we discuss how this pattern differs from the pattern in _XQuery for Humanists_.
 
-In the _XQuery for Humanists_ example code (pages 182-191), they declare a single function that includes a FLWOR expression that returns a typeswitch expression with cases for all the TEI elements they wish to process. In our example, we create functions that hold the “instruction” for each case, along with functions to “dispatch” those instructions and a default “pass thru”. We find this approach more readable as the code becomes longer.
+The _XQuery for Humanists_ example code (pages 182–91) differs from ours in two principal ways:
 
-Below is the code we use for the _people-to-html.xql_, notice that we reuse some of the patterns above.
+1. Instead of using helper functions, the *XQuery for humanists* version embeds the handling for all element types directly in the `case` statements. With a small number of element types and simple processing this can be easier to read, but it can become cluttered as it grows larger. We prefer the separate helper functions because they help us focus on one thing at a time: our `local:dispatch()` is responsible for determining how each type of input node should be processed, but it doesn’t concern itself with how that processing is implemented. Meanwhile, each helper function is responsible only for processing a single type of input node.
+1. The *XQuery for humanists* `local:transform()` function accepts multiple nodes as simultaneous input, while our `local:dispatch()` accepts only one node at a time. Similarly, our `local:passthru()` uses a `for` expression to send each child separately into `local:dispatch()`, while the *XQuery for humanists* counterpart (part of each `case` statement instead of a separate function) sends all of the children off for processing in a single statement and puts the logic to handle them one at a time inside `local:transform()`. Our approach reflects our preference for thinking of `local:dispatch()` as receiving one node at a time, and that’s why we put the `for` statement inside `local:passthru()` instead of inside `local:dispatch()`. 
+
+Which of these two approaches you take is a matter of personal preference; the two produce the same results.
+
+Below is the complete code we use for the _people-to-html.xql_, which uses the same general approach as our *places-to-html.xql*:
 
 ```
 xquery version "3.1";
@@ -381,6 +391,13 @@ declare function local:passthru($node as node()) as item()* {
 local:dispatch($data)
 ```
 
+## Bonus activities
+
+1. Enhance the tables of persons and places to sort them alphabetically.
+1. Enhance the table of persons to include a count of the number of times the person is mentioned in the corpus. 
+1. Uh oh! Persons mentioned in the article files are tagged as `<persName ref="#pointer">`, where `pointer` is replaced by the `@xml:id` of a `<person>` in the prosopography. For example, a mention of John Russell (see above) would read `<persName ref="#johnrussell">Lord John Russell</persName>`. But there are 13 `<persName>` elements in the article corpus (some pointing to the same person) and 23 `<person>` elements in the prosopography. Are there spurious entries in the prosopography? Are there persons in the article corpus who havenÆt been tagged properly? Use XQuery (in eXide) to explore the data and decide how you would address this discrepancy in a real project.
+1. Uh oh! Again! Some persons tagged as `<persName>` in the article corpus have no `@ref` attribute because they have no corresponding entries in the prosopography. Find those persons and decide how you would address this discrepancy in a real project.
+
 ## Summary
 
-In this section, we cover the concept of MVP (minimum viable product) as a tool for iterative design. We also introduce the `typeswitch` expression in XQuery, which we use to transform data from model to HTML for the view component of our MVC architecture. All code explored in this section is available in the [08-people-places-mvp](https://github.com/Pittsburgh-NEH-Institute/hoaXed/tree/08-people-places-mvp) branch.
+In this section you learned about the concept of MVP (minimum viable product) as a way of thinking about iterative design. You also learned about the `typeswitch` expression in XQuery, which you used to transform data from model to HTML for the view component of your MVC architecture. All code explored in this section is available in the [08-people-places-mvp](https://github.com/Pittsburgh-NEH-Institute/hoaXed/tree/08-people-places-mvp) branch.
