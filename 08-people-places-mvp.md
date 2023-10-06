@@ -13,12 +13,12 @@ In the present lesson you will implement an MVP for two new features, one that w
 ## Goals
 
 - Create human-readable tables to facilitate data exploration of the prosopography and gazetteer
-- Lay groundwork for future features like reading view and maps
+- Lay groundwork for future features like reading views and maps
 - Learn `typeswitch`, an XQuery expression used in many of the *view* modules in the application
 
 ## Building the model
 
-To start building the model we first revisited the data in the prosopography and gazetteer files to determine what information and structure would be most useful. We settled on a model that treated each individual and each place as a single entity, but if you have more hierarchical data you may need to represent the relationships in a more complex way. We give one example of sort of hierarchy in the model for the gazetteer: places can sometimes have a “parent place” (e.g., a building, which is a type of place, may be inside a city, which is a different type of place). When creating the model, you’ll want identify aspects of the data that are relevant to the research goal and to the features that you want to build. If the information you need is not present in the XML files, this is a good moment to revisit your markup and create that data.
+To start building the model we first revisited the data in the prosopography and gazetteer files to determine what information and structure would be most useful. We settled on a model that treated each individual and each place as a single entity, but if you have more hierarchical data you may need to represent the relationships in a more complex way. The model for the gazetteer includes a bit of hierarchy: a place can sometimes have a “parent place” (e.g., a building, which is a type of place, may be inside a city, which is a different type of place), and we represent that by nesting the `<place>` element for the child (e.g., building) inside the `<place>` element for the parent (e.g., city). When creating the model, you’ll want identify aspects of the data that are relevant to the research goal and to the features that you want to build. If the information you need is not present in the XML files, this is a good moment to revisit your markup and create that data. Not every view will include all information in the source XML; typically the source XML contains all information that you might  need for *all* views, but *each* individual view might use only some of that information.
 
 ## Places
 
@@ -108,6 +108,8 @@ Two design decisions that influenced the model XML merit further comment:
 1. The model is flatter than the source XML because it omits the `<location>` element, which contributes nothing to our goals for place data. 
 1. In the `<geo>` element the TEI follows 1984 World Geodetic System ([WGS84](https://gisgeography.com/wgs84-world-geodetic-system/)) in using the first value to represent the latitude and second to represent the longitude. This isn’t the only available convention, though, and [many other systems order longitude before latitude](https://macwright.com/lonlat/). Our model avoids confusion or uncertainty by using explicit element names instead of largely arbitrary order to distinguish the two values.
 
+We’ll discuss the transformation from a model for places to a view later, but before that we’ll explore how we created the model for persons.
+
 ## People
 
 A reference resource about persons is traditionally called a *prosopography*; the TEI uses the term *personography* instead.
@@ -135,9 +137,9 @@ We decided that we’d like the eventual output to be in the form of an HTML tab
 
 ### _people.xql_
 
+Below is the XQuery that creates the model for our table of persons:
 
-
-```
+```xquery
 xquery version "3.1";
 (:=====
 Declare namespaces
@@ -182,7 +184,7 @@ declare variable $pros as xs:string := $exist:root || $exist:controller || '/dat
 
 The model includes one element in the model namespace for each of the five types of information we identified as important for our purposes. Our handling of names merits a couple of comments:
 
-1. Some persons have multiple forenames, and we string-join those across a space character when we declare the `$forename` variable. The `string-join()` function always returns a string, so if a person had no forenames and we omitted the `[boolean(.)]` predicate, the value of the `$forename` variable for that person would be an empty string. We actually want it to be an empty sequence, rather than an empty string, for reasons we explain below, and the function `boolean()` evaluates to `false()` for an empty string and `true()` for any non-empty string. This lets us use a predicate to say “select the result of the `string-join()` operation only if it is not an empty string (otherwise the result is an empty sequence)”. There are other ways to implement this logic, but we find the use of `boolean()` easiest to understand.
+1. Some persons have multiple forenames, and we string-join those across a space character when we declare the `$forename` variable. The `string-join()` function always returns a string, so if a person had no forenames and we omitted the `[boolean(.)]` predicate, the value of the `$forename` variable for that person would be an empty string. We actually want it to be an empty sequence, rather than an empty string, for reasons we explain below, and the function `boolean()` evaluates to `false()` for an empty string and `true()` for any non-empty string. This lets us use a predicate to say “select the result of the `string-join()` operation only if it is not an empty string; if it is an empty string, the result is an empty sequence”. There are other ways to implement this logic, but we find the use of `boolean()` inside a predicate easiest to understand.
 1. When we create the `<m:name>` element we string-join the surname and forename across a comma and space. If `$forename` is an empty sequence, there’s nothing to join, so no comma plus space are output. This would not be the case were `$forename` an empty string, which would count as an item for string-join purposes. That difference is why we cared about representing the absence of forenames as an empty sequence, rather than an empty string.
 
 Sample output looks like:
@@ -216,13 +218,13 @@ Whether to represent the absence of information by including an empty element, a
 We decided to display this data in an HTML table with one column for each of the five types of elements. A table is a type of data visualization, so it is important to understand the implicit assumptions you inherit when showing the data to a user in this way. Here are a few considerations:
 
 1. How should the data be ordered? Table rows are rendered in an order, and for this type of table it would be natural to sort the rows by the value of the first column, that is, by the name. We don’t regard that as essential for our MVP, but in a real project we would probably want to use alphabetical order so that users could learn easily whether a particular person is present.
-1. The model includes information about all persons mentioned, but no information about how often they are mentioned, which might be important for some research purposes. In future iterations of this visualization it could be helpful to add a column with calculated counts of how often a particular person is mentioned. For now, though, we want only to be able to answer questions about which persons (and places) are present as a way of generating avenues for further data exploration, and to lay the groundwork for enhanced reading and mapping features. There is not a neutral or universally “true” way to display data, including in a table, but your table inevitably incorporates decisions about what to include or exclude and how to organize and arrange the contents, which means that you want to make mindful decisions.
+1. The model includes information about all persons mentioned, but no information about how often they are mentioned, which might be important for some research purposes. In future iterations of this visualization it could be helpful to add a column with calculated counts of how often a particular person is mentioned. For now, though, we want only to be able to answer questions about which persons (and places) are present as a way of generating avenues for further data exploration, and to lay the groundwork for enhanced reading and mapping features. There is no neutral or universally correct way to display data, including in a table; the way you present information in the views for your project inevitably incorporates decisions about what to include or exclude and how to organize and arrange the contents, which means that you want to make mindful decisions.
 
 ## Using the XQuery `typeswitch` expression
 
-Recursive `typeswitch` expressions are a useful XQuery feature that mimics some of the XML-to-XML transformation power of XSLT. It is possible, and in some cases preferable, to use XSLT in your eXist-db application. In the Institute for which we developed this project we chose to avoid using XSLT because we did not have time to teach it adequately and it would therefore have become a limiting prerequisite. Like XSLT templates, recursive `typeswitch` statements let you declare how you want to process specific element types, with the limitation that recursive *typeswitch* can match only node types and element names, while XSLT can incorporate predicates into its `@match` attributes. Whether you use XQuery or XSLT is a project-dependent choice, but for many purposes, including this project, `typeswitch` expressions are able to replicate the speed and ease of XSLT when transforming XML documents. We introduce `typeswitch` here, and then use it more extensively in stage [13-reading-view](https://github.com/Pittsburgh-NEH-Institute/hoaXed/wiki/13%E2%80%90reading%E2%80%90view).
+Recursive `typeswitch` expressions are a useful XQuery feature that mimics some of the XML-to-XML transformation power of XSLT. It is possible, and in some cases preferable, to use XSLT in your eXist-db application. In the Institute for which we developed this project we chose to avoid using XSLT because we did not have time to teach it adequately and it would therefore have become a limiting prerequisite. Like XSLT templates, recursive `typeswitch` statements let you declare how you want to process specific node types, with the limitation that recursive *typeswitch* can match only node types and element names, while XSLT can incorporate predicates into its `@match` attributes. Whether you use XQuery or XSLT is a project-dependent choice, but for many purposes, including this project, `typeswitch` expressions are able to replicate the speed and ease of XSLT when transforming XML documents. We introduce `typeswitch` here, and then use it more extensively in stage [13-reading-view](https://github.com/Pittsburgh-NEH-Institute/hoaXed/wiki/13%E2%80%90reading%E2%80%90view).
 
-We recommend reading **8.4.1 Transforming Data with Recursive Typeswitch** starting on page 179 of _XQuery for humanists_ before proceeding in this section. We will follow the same steps they do to construct our view pages, but our code differs in places, so feel free to compare the code examples below to those in _XQuery for humanists_ as you read along.
+We recommend reading **8.4.1 Transforming data with recursive typeswitch** starting on page 179 of _XQuery for humanists_ before proceeding in this section. We will follow the same steps they do to construct our view pages, but our code differs in places, so feel free to compare the code examples below to those in _XQuery for humanists_ as you read along.
 
 ```xquery
 declare function local:dispatch($node as node()) as item()* {
@@ -239,7 +241,7 @@ declare function local:dispatch($node as node()) as item()* {
 ;
 ```
 
-First let’s look at the function *signature*, that is, the function name, the type of input it accepts (called the function (parameters), and the type of result it produces. XQuery pre-declares the `local:` namespace`, which means that you can use it without declaring it yourself, and it’s the customary namespace for functions that are used only in a single file. The `local:dispatch()` function expects a single node (or any type) as its input and it returns zero or more items. `item()` is the most general datatype, so the `local:dispatch()` function can ultimately return one or more nodes or atomic values of any type.
+First let’s look at the function *signature*, that is, the function name, the type of input it accepts (called the function *parameters*), and the type of result it produces. XQuery pre-declares the `local:` namespace, which means that you can use it without declaring it yourself, and it’s the customary namespace for functions that are used only in a single file. The `local:dispatch()` function expects a single node (of any type) as its input and it returns zero or more items. `item()` is the most general datatype, so the `local:dispatch()` function can ultimately return one or more nodes or atomic values of any type.
 
 The `local:dispatch()` function invokes a `typeswitch` expression, which tests the type of a node and either outputs it directly (if it’s a text node) or applies another function to it. Our goal, then, is to use `typeswitch` to process every node in the model namespace by passing that node to a *helper function* that will transform it to an appropriate HTML node. Several types of nodes in the model namespace are transformed in the same way; specifically, latitude, longitude, and parent place are all handled by the same `local:cell()` function, and by saying “invoke the `local:cell()` function for all of these types” we can avoid having to repeat the code for each one separately. 
 
@@ -247,7 +249,7 @@ The way we get `typeswitch` to see and process every node in the model is to use
 
 Let’s take a look at the `local:passthru` function:
 
-```
+```xquery
 declare function local:passthru($node as node()) as item()* {
     for $child in $node/node() return local:dispatch($child)
 };
@@ -326,18 +328,16 @@ declare function local:passthru($node as node()) as item()* {
 local:dispatch($data)
 ```
 
-While writing these functions, we used [Wiki](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations) as our guide, and you can see the patterns from that site mirrored in the code above. Below we discuss how this pattern differs from the pattern in _XQuery for Humanists_.
-
-The _XQuery for Humanists_ example code (pages 182–91) differs from ours in two principal ways:
+While writing these functions, we used the [XQuery/Typeswitch Transformations](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations) page from the XQuery wikibook as our guide, and you can see the patterns from that site mirrored in the code above. The _XQuery for humanists_ example code (pages 182–91) differs from ours in two principal ways:
 
 1. Instead of using helper functions, the *XQuery for humanists* version embeds the handling for all element types directly in the `case` statements. With a small number of element types and simple processing this can be easier to read, but it can become cluttered as it grows larger. We prefer the separate helper functions because they help us focus on one thing at a time: our `local:dispatch()` is responsible for determining how each type of input node should be processed, but it doesn’t concern itself with how that processing is implemented. Meanwhile, each helper function is responsible only for processing a single type of input node.
-1. The *XQuery for humanists* `local:transform()` function accepts multiple nodes as simultaneous input, while our `local:dispatch()` accepts only one node at a time. Similarly, our `local:passthru()` uses a `for` expression to send each child separately into `local:dispatch()`, while the *XQuery for humanists* counterpart (part of each `case` statement instead of a separate function) sends all of the children off for processing in a single statement and puts the logic to handle them one at a time inside `local:transform()`. Our approach reflects our preference for thinking of `local:dispatch()` as receiving one node at a time, and that’s why we put the `for` statement inside `local:passthru()` instead of inside `local:dispatch()`. 
+1. The *XQuery for humanists* `local:transform()` function accepts multiple nodes as simultaneous input, while our `local:dispatch()` accepts only one node at a time. Meanwhile, our `local:passthru()` uses a `for` expression to send each child separately into `local:dispatch()`, while the *XQuery for humanists* counterpart (part of each `case` statement instead of a separate function) sends all of the children off for processing in a single statement and puts the logic to handle them one at a time inside `local:transform()`. Our approach reflects our preference for thinking of `local:dispatch()` as receiving one node at a time, and that’s why we put the `for` statement inside `local:passthru()` instead of inside `local:dispatch()`. 
 
 Which of these two approaches you take is a matter of personal preference; the two produce the same results.
 
 Below is the complete code we use for the _people-to-html.xql_, which uses the same general approach as our *places-to-html.xql*:
 
-```
+```xquery
 xquery version "3.1";
 (:=====
 Declare namespaces
@@ -395,7 +395,7 @@ local:dispatch($data)
 
 1. Enhance the tables of persons and places to sort them alphabetically.
 1. Enhance the table of persons to include a count of the number of times the person is mentioned in the corpus. 
-1. Uh oh! Persons mentioned in the article files are tagged as `<persName ref="#pointer">`, where `pointer` is replaced by the `@xml:id` of a `<person>` in the prosopography. For example, a mention of John Russell (see above) would read `<persName ref="#johnrussell">Lord John Russell</persName>`. But there are 13 `<persName>` elements in the article corpus (some pointing to the same person) and 23 `<person>` elements in the prosopography. Are there spurious entries in the prosopography? Are there persons in the article corpus who havenÆt been tagged properly? Use XQuery (in eXide) to explore the data and decide how you would address this discrepancy in a real project.
+1. Uh oh! Persons mentioned in the article files are tagged as `<persName ref="#pointer">`, where `pointer` is replaced by the `@xml:id` of a `<person>` in the prosopography. For example, a mention of John Russell (see above) would read `<persName ref="#johnrussell">Lord John Russell</persName>`. But there are 13 `<persName>` elements in the article corpus (some pointing to the same person) and 23 `<person>` elements in the prosopography. Are there spurious entries in the prosopography? Are there persons in the article corpus who haven’t been tagged properly? Use XQuery (in eXide) to explore the data and decide how you would address this discrepancy in a real project.
 1. Uh oh! Again! Some persons tagged as `<persName>` in the article corpus have no `@ref` attribute because they have no corresponding entries in the prosopography. Find those persons and decide how you would address this discrepancy in a real project.
 
 ## Summary
