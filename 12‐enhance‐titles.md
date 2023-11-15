@@ -20,7 +20,7 @@ To advance this Articles interface, we will add the following features:
 
 ## Why use fields?
 
-We explored this question a bit when we introduced fields a few stages back, but in this case we want to use fields for a couple reasons. First, it makes the information more reusable in other parts of the application. Second, it will become an essential part of the search feature in stage 15. We want to build extensible parts in order to make development of future features more streamlined.
+We explored this question a bit when we introduced fields a few stages back, but in this case we want to use fields for a wider variety of reasons. First, it makes the information more reusable in other parts of the application. Second, it will become an essential part of the search feature in stage 15. We want to build extensible parts in order to make development of future features more streamlined.
 
 Let's review the implementation of fields before we jump back into editing them. Remember that we write the XQuery for fields in a separate file in the root of our application directory, *collection.xconf*, which runs these queries and stores the results in memory when we build and install the application in eXist-db. This means that our development cycle is slightly different than it is when we build modules; any change to the fields in *collection.xconf* requires a rebuild using `ant` at the command line and a reinstall in the web interface of eXist-db. Here’s a new command line utility for interacting with eXist-db that might make this process a little simpler: https://github.com/eXist-db/xst
 
@@ -109,7 +109,7 @@ return
     else "none"
 ```
 
-In human language, this says “for every title in the data, check if it has an article at the beginning. If it does, then move that article to the back. For every title that you change the article, find it’s first letter, capitalize it, and concatenate it with the rest of the title. If it doesn’t start with an article, then return "none".”
+In human language, this says “for every title in the data, check if it has an article at the beginning. If it does, then move that article to the back. For every title that has a changed article, find it’s first letter, capitalize it, and concatenate it with the rest of the title. If it doesn’t start with an article, then return "none".”
 
 Now that this does what we want, we can add back in the titles that do not start with an article and clean up the spaces.
 
@@ -121,6 +121,61 @@ return
         ! concat(upper-case(substring(., 1, 1)), substring(., 2)) => normalize-space()
     else normalize-space($title)
 ```
+Now that we know this XQuery works and returns what we want, we can move it into a function and start to use it.
+
+In *functions.xqm* we can add the following function declaration:
+
+```
+(: Text functions :)
+
+(:~
+ : hoax:format-title() moves definite and indefinite article to 
+ : the end of the title for rendering 
+ : @param $title : xs:string any article title
+ : @return xs:string
+ :)
+declare function hoax:format-title($title as xs:string) as xs:string {
+    if (matches($title, '^(The|An|A) '))
+    then replace($title, '^(The|An|A)( )(.+)', '$3, $1')
+        ! concat(upper-case(substring(., 1, 1)), substring(., 2)) => normalize-space()
+    else normalize-space($title)
+};
+```
+
+The comments at the top provide a new subsection and describe the functions purpose, parameters, and output. We can test invoking this function in our *tmp* file, just remember that you'll need to add the declare and import the module namespace to that file.
+
+## Using a function in a field
+
+Next, we want to open and edit the *collection.xconf* file in the root directory of the repository. This file is read and executed when the application is installed, so the app stores the information we put here for faster return later on. That means that we will need to build and install the app again after we make changes to this file to test. Because we are using a function we can troubleshoot without re-building the app, all we need to do is declare the field and invoke the function with a lot less troubleshooting required.
+
+Inside the `<text qname="tei:TEI">` element in *collection.xconf* add the following code:
+```
+<!-- ==================================================== -->
+                <!-- Article title (field)                                -->
+                <!--                                                      -->
+                <!-- format-title() moves definite and indefinite article -->
+                <!--   to end, e.g., from "A Ghost" to "Ghost, A"         -->
+                <!-- ==================================================== -->
+                <field 
+                    name="formatted-title" 
+                    expression="descendant::tei:titleStmt/tei:title 
+                        ! hoax:format-title(.)"/>
+                <!-- ==================================================== -->
+                
+````
+We add this field on the `TEI` element level so we get titles for every article. We add comments for developer readability. Self-documenting comments are not just good form for public work, they are gifts you give your future self when you return to a codebase to reuse or repurpose, or to fix something that breaks.
+
+The name matches the meaning of the expression. We provide the XPath expression first, then use the simple map operator to call the function and pass the titles in as its input. This format is used throughout `collection.xconf` for two reasons: if a text has more than one title, this will format each separately, and this is more readable for future you and other developers.
+
+Now that we've added the field, we should rebuild, reinstall, and check Monex to see if our field has populated data. Monex is available from the eXist-db dashboard. After that, we navigate to Indexes, and then find the index we want to look at. In this case, you should be able to find yours here, provided you installed the app under *db/apps*: http://localhost:8080/exist/apps/monex/field.html?collection=/db/apps/hoaXed&field=formatted-title&node-name=tei:TEI
+
+<img width="1126" alt="Screenshot 2023-11-15 at 3 41 39 PM" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/030f5eac-02d7-4cf0-b15f-c4cbc37ff9e5">
+
+## Adding our field to our model and view
+
+With our fields constructed and ready to use, we can now update our model and view code for the titles page to use it. To do this we use a function called `ft:query`.
+
+
 
 # Notes
 12. Enhanced articles list
