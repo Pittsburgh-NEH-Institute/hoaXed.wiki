@@ -21,105 +21,122 @@ To advance this Articles interface, we will add the following features:
 
 We explored this question a bit when we introduced fields a few stages back, but in this case we want to use fields for a wider variety of reasons. First, for reasons we’ll explore below, using fields makes the information easier to reuse in other parts of the application. Second, some of the field values will become essential parts of the search feature in Stage 15. We want to build extensible parts in order to make development of future features more streamlined.
 
-Let’s review the implementation of fields before we jump back into editing them. Remember that we write the XQuery for fields in a separate file in the root of our application directory, *collection.xconf*, which runs these queries and stores the results in memory when we build and install the application in eXist-db. This means that our development cycle is slightly different than it is when we build modules; any change to the fields in *collection.xconf* requires a rebuild using `ant` at the command line and a reinstall in the web interface of eXist-db. Here’s a new command line utility for interacting with eXist-db that might make this process a little simpler: https://github.com/eXist-db/xst
+Let’s review the implementation of fields before we jump back into editing them. Remember that we write the XQuery for fields in a separate file in the root of our application directory, *collection.xconf*, which runs these queries and stores the results in memory when we build and install the application in eXist-db. This means that our development cycle is slightly different than it is when we build modules; any change to the fields in *collection.xconf* requires a rebuild using `ant` at the command line and a reinstall in the web interface of eXist-db. There’s a new command line utility for interacting with eXist-db that might make this process a little simpler, since it enables you to install an app without going through the graphical Package Manager: <https://github.com/eXist-db/xst>.
 
 For the sake of clarity and brevity in this tutorial, we will provide step-by-step instructions on creating the formatted title field here and provide a link to the stage with the rest of the fields implemented. We highly encourage you to develop each feature iteratively, and to test the data at the model and view level, by making only one change at a time.
 
 ## Starting the development pipeline: write some XQuery
 
-We know we want to write some XQuery that will format our titles so the most relevant information is presented first, so definite articles don’t interfere if we decide to sort alphabetically in the future. There are only three articles (“A”, “An”, and “The”) and we only care about them when they appear at the beginning of the title. For example, “A Ghost” should appear as “Ghost, A” but “A Ghost, a bear, or a devil” shouldn’t be “Ghost, bear, or devil, A, a, a” because we are only interested in alphabetizing the list, rather than the internal parts of the title it contains. We also want this formatted title to be readable for users, and “Ghost, bear, or devil, A, a, a” is not the way a person would write a title.
+We know we want to write some XQuery that will format our titles so that definite and indefinite articles at the beginning of a title won’t interfere when we sort the titles alphabetically in a later Step. There are only three articles (“A”, “An”, and “The”) and we care about them only when they appear at the very beginning of the title. For example, “A Ghost” (just one indefinite article) should appear as “Ghost, A” and “A Ghost, a bear, or a devil” should be transformed to “Ghost, a bear, or 
+a devil, A” (three indefinite articles, but we care only about the one at the very beginning of the title).
 
-This helps us give some human language to describe we want to accomplish. If the first word in a title matches the articles, then move that word to the end after a comma and capitalize the new first letter. If the first word is not an article, do nothing.
+We find it helpful to describe what we want to accomplish in human language:
 
-### A quick aside on regular expressions
+1. If the first word in a title matches a definite or indefinite article, then move that word to the end after a comma and capitalize the new first letter. 
+1. If the first word of the title is not an article, do nothing.
 
-Regular expressions, or regex, are often used in XPath functions to manipulate strings. Since we are updating the formatting of these titles, we need to use regular expressions. If you are not already familiar with this, you can find guidance on using regex here: https://www.regular-expressions.info/quickstart.html
+### A quick aside about regular expressions
+
+Regular expressions, or *regex*, can be used in some XPath functions that manipulate strings. Regex is a pattern-matching language that will let us describe, in a machine-actionable way, how the processing can recognize when a title begins with a definite or indefinite article. If you are not already comfortable with regex, a good place to start is the Regularexpressions.info [quickstart](https://www.regular-expressions.info/quickstart.html) page.
 
 ## Iterative XQuery development
 
-In a *tmp* folder or using eXide, try to write XQuery that will accomplish this with the examples we provided above.
-
-Here is our starting point, which constructs some helpful example titles and returns them as-is.
+In a *tmp* folder or using eXide, try to write XQuery that will process titles as described above. Once we’re happy with the code we’ll integrate it into the app, but we find it helpful to explore the details in a scratch XQuery file first. Here is our starting point, which constructs some helpful representative titles and, for now, returns them unchanged.
 
 ```xquery
 xquery version "3.1";
-
 let $data as element() :=
-    <titles>
-        <title>A ghost, a bear, or a devil</title>
-        <title>The Ghost</title>
-        <title>Ghost story</title>
-        <title>Science: A new ghost</title>
-    </titles>
+  <titles>
+    <title>A ghost, a bear, or a devil</title>
+    <title>The Ghost</title>
+    <title>There once was a Ghost</title>
+    <title>Ghost story</title>
+    <title>Science: A new ghost</title>
+  </titles>
 for $title in $data//title
-return    
-    $title
+return $title
 ```
 
-As you might have noticed in our human language summary of the task we want to complete, we used an “if/then/else” statement. In the `return` portion of FLWOR, we can play around with this construction to see how it will work.
+As reflected in the human language summary of the task we want to complete, above, we think of the task as **if** a title begins with a definite or indefinite article **then** move the article to the end after a comma and space and capitalize the new first letter or **else** do nothing. In the `return` clause of the FLWOR expression you can play around with this construction to see how it will work.
 
 ```xquery
 for $title in $data//title
 return 
-    if (matches($title, '(The|An|A)' ))
-    then $title
-    else "none"
-```
-This yields our titles, but in place of “Ghost story” we see "none". It matched the articles, returned titles for those with an article, and returned "none" for the one without an article. Play around with the data to see how capitalization and position change the outcomes for this expression.
-
-Next, we can try to return only those with an article as the first word of the title, leaving off “Science: A new ghost”.
-
-```xquery
-for $title in $data//title
-return 
-    if (matches($title, '^(The|An|A)' ))
+    if (matches($title, '(The|An|A)'))
     then $title
     else "none"
 ```
 
-Now that we are matching only the items we care to change, we can start to build out the `then` structure.
+This says “if the title matches one of the strings “The”, “An”, or “A” return the title unchanged; if it doesn’t match, return the string ‘none’”. The XPath `matches()` function takes two argument, the place where we’re searching (a title) and a regex that we’re searching for. The code correctly recognizes that “Ghost story” does not need to be modified, but it incorrectly thinks that both “There once was a Ghost” and “Science: A new ghost” do. Can you spot the reason that our regex is matching things we don’t want it to match?
+
+“Science: A new ghost” contains an indefinite article, but it’s in the middle of the title, and we care about definite and indefinite articles only at the very beginning of a title. We can fix that by adding an anchor to our regex:
 
 ```xquery
 for $title in $data//title
 return 
-    if (matches($title, '^(The|An|A)' ))
-    then replace($title, '^(The|An|A)(.+)', '$2, $1' )
-    else "none"
+  if (matches($title, '^(The|An|A)' ))
+  then $title
+  else "none"
 ```
 
-Here we use `replace` and regex capture groups to isolate the article from the rest of the title and switch the order. The output has a leading space, though. We can fix that with more capture groups.
+The issue with “There once was a Ghost” is that although it begins with the letters “The”, it doesn’t begin with the definite article “The”. We can fix that by requiring a space character after the definite or indefinite article:
 
 ```xquery
 for $title in $data//title
 return 
-    if (matches($title, '^(The|An|A)' ))
-    then replace($title, '^(The|An|A)( )(.+)', '$3, $1' )
-    else "none"
+  if (matches($title, '^(The|An|A) ' ))
+  then $title
+  else "none"
 ```
 
-The results are significantly closer to our desired output. Our titles don’t yet look consistent, though, as one starts with a lowercase letter. To fix that, we can use the simple map (`!`) operator and some string surgery to make our capitalization consistent.
+Now that we’re happy with what we’re matching it’s time to focus on the replacement:
 
 ```xquery
 for $title in $data//title
 return 
-    if (matches($title, '^(The|An|A)' ))
-    then replace($title, '^(The|An|A)( )(.+)', '$3, $1' )
-        ! concat(upper-case(substring(., 1, 1)), substring(., 2))
-    else "none"
+  if (matches($title, '^(The|An|A) ' ))
+  then replace($title, '^(The|An|A) (.+)', '$2, $1' )
+  else "none"
 ```
 
-In human language, this says “for every title in the data, check if it has an article at the beginning. If it does, then move that article to the back. For every title that has a changed article, find its first letter, capitalize it, and concatenate it with the rest of the title. If it doesn’t start with an article, then return "none".”
+The regex pattern (`'^(The|An|A) (.+)'`) has two capture groups. The first (`(The|An|A`) is for the definite or indefinite article, then comes a space that we don’t capture, and then the second group (`(.+)`) captures the remainder of the title. The replacement expression (`'$2, $1'`) says to output the second capture group, then a literal comma and space character, and then the first capture group. The output of the two titles that begin with definite or indefinite articles looks like:
 
-Now that this does what we want, we can add back in the titles that do not start with an article and clean up the spaces.
+```
+ghost, a bear, or a devil, A
+Ghost, The
+```
+
+This is significantly closer to our desired output; the only lingering issue is that although the second title correctly begins with an uppercase letter, the first doesn’t. The way to fix that, in human language, is to separate the first letter of the interim result from the rest, capitalize the first letter, and stitch it back together with the unchanged remainder. We can use the XPath `substring()` function to perform the separation, the `upper-case()` function to perform the capitalization, and the `concat()` function to reunite the parts:
 
 ```xquery
 for $title in $data//title
 return 
-    if (matches($title, '^(The|An|A) '))
-    then replace($title, '^(The|An|A)( )(.+)', '$3, $1')
-        ! concat(upper-case(substring(., 1, 1)), substring(., 2)) => normalize-space()
-    else normalize-space($title)
+  if (matches($title, '^(The|An|A) ' ))
+  then replace($title, '^(The|An|A) (.+)', '$2, $1' )
+    ! concat(upper-case(substring(., 1, 1)), substring(., 2))
+  else "none"
 ```
+
+Now that this does what we want, we can add back in the titles that do not start with a definite or indefinite article:
+
+```xquery
+for $title in $data//title
+return 
+  if (matches($title, '^(The|An|A) '))
+  then replace($title, '^(The|An|A)( )(.+)', '$3, $1')
+    ! concat(upper-case(substring(., 1, 1)), substring(., 2))
+  else $title
+```
+
+We actually don’t need to use an `if/then/else` expression because the `replace()` function only changes the part of the title that the regex matches. This means that if we apply it to a title that doesn’t begin with a definite or indefinite article, the function will return the title unchanged. The final version of our function looks like:
+
+```xquery
+for $title in $data//title
+return 
+  replace($title, '^(The|An|A)( )(.+)', '$3, $1')
+    ! concat(upper-case(substring(., 1, 1)), substring(., 2))
+```
+
 Now that we know this XQuery works and returns what we want, we can move it into a function and start to use it.
 
 In *functions.xqm* we can add the following function declaration:
@@ -134,14 +151,39 @@ In *functions.xqm* we can add the following function declaration:
  : @return xs:string
  :)
 declare function hoax:format-title($title as xs:string) as xs:string {
-    if (matches($title, '^(The|An|A) '))
-    then replace($title, '^(The|An|A)( )(.+)', '$3, $1')
-        ! concat(upper-case(substring(., 1, 1)), substring(., 2)) => normalize-space()
-    else normalize-space($title)
+  replace($title, '^(The|An|A) (.+)', '$2, $1')
+    ! concat(upper-case(substring(., 1, 1)), substring(., 2))
 };
 ```
 
-The comments at the top provide a new subsection and describe the functions purpose, parameters, and output. We can test invoking this function in our *tmp* file, just remember that you’ll need to add the declare and import the module namespace to that file.
+The comments at the top provide a new subsection and describe the function signature (name, input parameters, output) and what it does. You can try out using this function from the *modules/functions.xqm* library by importing it into a scratch XQuery file (in eXide, for example) and using it from there:
+
+```xquery
+xquery version "3.1";
+import module namespace hoax="http://www.obdurodon.org/hoaxed" at "/db/apps/hoaXed/modules/functions.xqm";
+let $data as element() :=
+  <titles>
+    <title>A ghost, a bear, or a devil</title>
+    <title>The Ghost</title>
+    <title>There once was a Ghost</title>
+    <title>Ghost story</title>
+    <title>Science: A new ghost</title>
+  </titles>
+for $title in $data//title
+return hoax:format-title($title)
+```
+
+The output should look like:
+
+```
+"Ghost, a bear, or a devil, A"
+"Ghost, The"
+"There once was a Ghost"
+"Ghost story"
+"Science: A new ghost"
+```
+
+# DJB: RESUME HERE
 
 ## Using a function in a field
 
