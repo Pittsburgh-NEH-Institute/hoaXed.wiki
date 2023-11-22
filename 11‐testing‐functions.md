@@ -36,7 +36,7 @@ User-defined functions must be in a namespace, so eXistentializer specifies a na
 
 ### Sample tests
 
-Your datatyping will already raise an error on any input that is not a single integer value, and your code uses an `if/else` construction to deal with two possible types of input values: the value `1` and any other value that makes it past the datatypeing check, that is, any other integer value. The tests that eXistentializer creates for this function look like:
+Your datatyping will already raise an error on any input that is not a single integer value, and your code uses an `if/else` construction to deal with two possible types of input values: the value `1` and any other value that makes it past the datatyping check, that is, any other integer value. The tests that eXistentializer creates for this function look like:
 
 ```xquery
 xquery version "3.0";
@@ -132,7 +132,7 @@ declare function hoax:round-geo($input as xs:string, $precision as xs:integer) a
 };
 ```
 
-There are two functions in this library that share the name `hoax:round-geo()`, one with arity-1 and the other with arity-2, and you’ll want to write tests for both of them. The arity-2 function lets the user supply both the number to be rounded and the precision (number of digits to the right of the decimal point); the arity-1 function accepts only the number to be rounded and then supplies the value `5` as the preceision when it passes the actual work along to the arity-2 function. Pause for a moment and think about how you might want to test these functions …
+There are two functions in this library that share the name `hoax:round-geo()`, one with arity-1 and the other with arity-2, and you’ll want to write tests for both of them. The arity-2 function lets the user supply both the number to be rounded and the precision (number of digits to the right of the decimal point); the arity-1 function accepts only the number to be rounded and then supplies the value `5` as the precision when it passes the actual work along to the arity-2 function. Pause for a moment and think about how you might want to test these functions …
 
 ### Test for `hoax:round-geo()`
 
@@ -184,7 +184,7 @@ The first group of tests calls the arity-1 function and the second group calls t
 
 ### Test-driven development
 
-*Test-driven development* is a development methods that begins by writing tests for a skeletal function even before you create the actual  functionality you need. The tests will fail initially because you haven’t written a meaningful function body yet, and you then edit the function body until your tests succeed. In practice you may find yourself working on both functions and tests in tandem, but one advantage of writing tests before anything else is that it helps you avoid writing functions that cannot easily be tested.
+*Test-driven development* is a development method that begins by writing tests for a skeletal function even before you create the actual functionality you need. The tests will fail initially because you haven’t written a meaningful function body yet, and you then edit the function body until your tests succeed. In practice you may find yourself working on both functions and tests in tandem, but one advantage of writing tests before anything else is that it helps you avoid writing functions that cannot easily be tested.
 
 ### Expected results
 
@@ -204,7 +204,7 @@ Continuous integration (CI) is a development strategy that runs tests automatica
 
 ## Taking stock
 
-In this lesson we explored how , when, and why we develop tests for user-defined functions. We looked at sample tests for a sample factorial function, and then the sort of tests we would use in Real Life to ensure that geo-coordinates were being formatted and rendered the way we expected. Finally, we closed by surveying aspects of testing strategies, ranging from test-driven development to continuous integration.
+In this lesson we explored how, when, and why we develop tests for user-defined functions. We looked at sample tests for a sample factorial function, and then the sort of tests we would use in Real Life to ensure that geo-coordinates were being formatted and rendered the way we expected. Finally, we closed by surveying aspects of testing strategies, ranging from test-driven development to continuous integration.
 
 ____
 
