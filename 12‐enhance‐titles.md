@@ -1,8 +1,6 @@
-[under construction]
-
 ## Goals
 
-In this stage, we begin to move from _minimum viable product_ towards a more advanced research interface. Our list of article titles provides only the article and date, but for a researcher that doesn’t go very far. If we want to expose more information to make the archive more usable, we should think about the order of information, how it is presented, and what information we want to expose to a user. Here is a sample of the list we currently have:
+In this stage, we begin to move from _minimum viable product_ towards a more advanced research interface. Our list of article titles provides only the article and date, but for a researcher that doesn’t take us very far. If we want to expose more information to make the archive more usable, we should think about the order of information, how it is presented, and what information we want to expose to a user. Here is a sample of the list we currently have:
 
 <img width="506" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/fb9b406d-1f2f-4724-88cb-b62a1118e639">
 
@@ -10,11 +8,12 @@ And here's a sample of the list we will create by the end of this stage:
 
 <img width="506" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/f66fb33c-a372-4f7a-8459-beb0500cb713">
 
-This stage is still very intermediate. The goal of building this Articles page over a series of stages is to demonstrate the kind of iterative development all digital editions undergo. We are accustomed to seeing these products as final and authoritative research objects. In most cases, project development does reach that stage, but there are many iterations a project must go through before then, most of which a public user will never see.
+This stage is still very intermediate. The goal of building this Articles page over a series of branch stages is to demonstrate the kind of iterative development all digital editions undergo. We are accustomed to seeing these products as final and authoritative research objects. In most cases, project development does reach that stage, but there are many iterations a project must go through before then, most of which a public user will never see.
 
 To advance this Articles interface, we will add the following features:
+- formatted title field
+- article ID
 - publication title field
-- ID field
 - formatted date field
 - incipit field
 
@@ -28,9 +27,9 @@ For the sake of clarity and brevity in this tutorial, we will provide step-by-st
 
 ## Starting the development pipeline: write some XQuery
 
-We know we want to write some XQuery that will format our titles so the most relevant information is presented first, so definite articles don’t interfere if we decide to sort alphabetically in the future. There are only three articles (“A”, “An”, and “The”) and we only care about them when they appear at the beginning of the title. For example, “A Ghost” should appear as “Ghost, A” but “A Ghost, a bear, or a devil” shouldn’t be “Ghost, bear, or devil, A, a, a” because we are only interested in alphabetizing the list, rather than the internal parts of the titles it contains. We also want this formatted title to be readable for users, and “Ghost, bear, or devil, A, a, a” is not the way a person would write a title.
+We know we want to write some XQuery that will format our titles so the most relevant information is presented first, so definite articles don’t interfere if we decide to sort alphabetically in the future. There are only three articles (“A”, “An”, and “The”) and we only care about them when they appear at the beginning of the title. For example, “A Ghost” should appear as “Ghost, A” but “A Ghost, a bear, or a devil” shouldn’t be “Ghost, bear, or devil, A, a, a” because we are only interested in alphabetizing the list, rather than the internal parts of the title it contains. We also want this formatted title to be readable for users, and “Ghost, bear, or devil, A, a, a” is not the way a person would write a title.
 
-This helps us give some human language to what we want to accomplish. If the first word in a title matches the articles, then move that word to the end after a comma and capitalize the new first letter. If the first word is not an article, do nothing.
+This helps us give some human language to describe we want to accomplish. If the first word in a title matches the articles, then move that word to the end after a comma and capitalize the new first letter. If the first word is not an article, do nothing.
 
 ### A quick aside on regular expressions
 
@@ -150,7 +149,7 @@ Next, we want to open and edit the *collection.xconf* file in the root directory
 
 Inside the `<text qname="tei:TEI">` element in *collection.xconf* add the following code:
 ```
-<!-- ==================================================== -->
+                <!-- ==================================================== -->
                 <!-- Article title (field)                                -->
                 <!--                                                      -->
                 <!-- format-title() moves definite and indefinite article -->
@@ -167,13 +166,13 @@ We add this field on the `TEI` element level so we get titles for every article.
 
 The name matches the meaning of the expression. We provide the XPath expression first, then use the simple map operator to call the function and pass the titles in as its input. This format is used throughout `collection.xconf` for two reasons: if a text has more than one title, this will format each separately, and this is more readable for future you and other developers.
 
-Now that we've added the field, we should rebuild, reinstall, and check Monex to see if our field has populated data. Monex is available from the eXist-db dashboard. After that, we navigate to Indexes, and then find the index we want to look at. In this case, you should be able to find yours here, provided you installed the app under *db/apps*: http://localhost:8080/exist/apps/monex/field.html?collection=/db/apps/hoaXed&field=formatted-title&node-name=tei:TEI
+Now that we've added the field, we should rebuild, reinstall, and check Monex to see if our field has populated data. Monex is available from the eXist-db dashboard. After launching the Monex app, we navigate to Indexes, and then find the index we want to view. In this case, you should be able to find yours here, provided you installed the app under *db/apps*: http://localhost:8080/exist/apps/monex/field.html?collection=/db/apps/hoaXed&field=formatted-title&node-name=tei:TEI
 
 <img width="1126" alt="Screenshot 2023-11-15 at 3 41 39 PM" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/030f5eac-02d7-4cf0-b15f-c4cbc37ff9e5">
 
 ## Adding our field to our model and view
 
-With our fields constructed and ready to use, we can now update our model and view code for the titles page to use it. To do this we use a function called `ft:query` in a predicate. You can find the full code for this section in *titles.xql* in the branch for this section, but here's the snippet that is relevant to this section.
+With our fields constructed and ready to use, we can now update our model and view code for the titles page to use it. To do this we use a function called `ft:query()` in a predicate, which queries the specific index we built to retrieve those stored values. You can read more about querying the index on eXist-db's [Full Text Index](https://exist-db.org/exist/apps/doc/lucene#query) resource. You can find the full code with the other features in *titles.xql* in [the branch for this section](https://github.com/Pittsburgh-NEH-Institute/hoaXed/tree/12-enhanced-titles), but here's the snippet that is relevant to this specific field.
 
 ```
 <m:articles>
@@ -190,33 +189,55 @@ return
 }</m:articles>
 ```
 
+Now that we’re returning an element called `<m:articles>` with `<m:article>` children, we also need to update *titles-to-html.xql* so it can create the appropriate HTML elements and present them to the user. The logic for this is similar to our previous view code, as we merely changed the element names and formatted the text earlier in the pipeline. Instead of stringing together one list item, we have separate list items for each piece of information.
 
+```
+<html:section>
+{for $item in $data//m:article
+    let $id as xs:string := $item/m:id ! string()
+    let $title as xs:string := $item/m:title ! string()
+return
+    <html:ul>
+        <html:li>{$title}</html:li>
+        <html:li>{$id}</html:li>
+    </html:ul>
+}
+</html:section>
+```
 
+In the real code for this branch, you will also notice that date, publisher, and incipit have their own list items. We’re treating these the same way we’ve treated the titles: we parse them using XPath or a function that we call in the index and the values are stored, we then call those values using `ft:query()` in the model, and then we process the model to create simple HTML lists. In subsequent stages, we’ll continue to build on this title view to add links to the articles, and eventually this page will become a searching and filtering interface. The interim processing steps that were added in this stage lay the groundwork for our searching and filtering, but they also make available information that users will need for a “minimum viable product” right now.
 
-# Notes
-12. Enhanced articles list
+## Testing the `hoax:format-title()` function
 
-Add publication title, id, date (formatted), and incipit using fields
+In this section, we wrote a new function to format titles. To keep our focus on the pipeline and avoid confusion, we left out the part we covered in branch 11, writing tests for functions. This important step should be part of your development journey, so we want to practice writing a test for a new function here as well, even if it’s not the main pedagogical goal of this section.
 
-Goal: add more information to the articles list to begin developing other features and enhance the existing list experience
+To some extent, we did some testing in our *tmp* version of the function, but we need to make this testing repeatable (and maybe even automatable!). You will recall from section 11 that we use the *tests* directory and two files, *test-suite.xq* and *test-runner.xq* which were automatically created by the eXistentializer app creation script. To write a test for the `hoax:format-title()` function, we will open the *test-suite.xq* file first.
 
-Using our pipeline:
+```   
+(: ==========
+Tests for fixing definite and indefinite articles
+========== :)
+declare
+    %test:arg('input', 'The Big Sleep')
+    %test:assertEquals('Big Sleep, The')
+    %test:arg('input', 'An Unusual Life')
+    %test:assertEquals('Unusual Life, An')
+    %test:arg('input', 'A Boring Life')
+    %test:assertEquals('Boring Life, A')
+    %test:arg('input', 'Andrea and Andrew')
+    %test:assertEquals('Andrea and Andrew')
+    %test:arg('input', 'A ghost, a bear, or a devil')
+    %test:assertEquals('Ghost, a bear, or a devil, A')
+    function tests:test-format-title($input as xs:string) as xs:string {
+        hoax:format-title($input)
+    };
 
-Identify and isolate the information you need to include - only develop the format title field in the tutorial, fast forward the rest of them
+```
 
-Decide whether this information should live in a field (I will use this again, and I may want to use it for filtering or sorting in the future, etc).
+In this test, we create arguments with inputs that test the behaviors we expect from our function, and provide assertions with our expected output. We test for all three articles at the beginning, a leading word that starts with “A” but doesn’t contain articles, and a test case with several articles in a single title. If our corpus had significantly more variation, we may introduce even more test cases.
 
-Begin writing fields, considering the smallest context you want to consider for fetching this info. (should this live on the article level? the paragraph level? the metadata level?)
+When you write a new test, remember to save it and then open and execute *text-runner.xq*.
 
-Use tmp files for testing results along the way. Remember to build, install, and check monex as you develop each field.
+## Review
 
-Add the function hoax:format-title() and write the test for it.
-
-Paste the other fields, then begin fetching these in the titles.xql module using ft:query()
-
-Change titles-to-html.xql to create individual `<ul>` elements for each article.
-
-Challenge: filter the results, format the HTML output in a more useful way
-
-Think about what features "gatekeep" other features for a user-- it's great to see the titles listed this way, but what if I only care about reading the text? where do we go from there?
-
+In this section, we wanted to expand the titles list features to include formatted titles, dates, publisher, and incipit. We covered the iterative development cycle and pipeline required to add the titles and ID. This included developing a new function, adding a new field to our index that invokes that function, and updating the model and view files to include this information. While we did not complete every step of this iterative cycle for the other features listed, we challenge you to try developing those features without looking at the branch code by following the same steps we completed here. They may not be exactly the same, and you should ask yourself if you need a function or a field while you consider the best way to approach the problem. In the next sections, we continue to build on these features as we create a reading view and XML view, which are ultimately accessed via this articles list interface as a discovery tool. 
