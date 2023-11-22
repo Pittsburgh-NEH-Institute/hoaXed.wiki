@@ -4,12 +4,12 @@ As we wrote at the end of the [previous section](10‐user‐defined‐functions
 
 ## Unit testing 
 
-The type of testing you’ll practice here is called *unit testing*, where a *unit* is a small, testable bit of functionality, such as a single user-defined function that accepts a bit of input and produces a bit of output. One aspect of unit testing is to the types of input your function is likely to receive and verify that the output is what you expect, so that you can be reasonably confident that your code will do what you want it to do in production with any realistic data. The rationale behind unit testing includes the following:
+The type of testing you’ll practice here is called *unit testing*, where a *unit* is a small, testable bit of functionality, such as a single user-defined function that accepts a bit of input and produces a bit of output. One challenge of unit testing is to anticipate all of the types of input your function is likely to receive and verify that the output is what you expect, so that you can be reasonably confident that your code will do what you want it to do in production with any realistic data. The rationale behind unit testing includes the following:
 
 1. **Why test?** Even if your XQuery works correctly with your sample data, it nonetheless might not produce correct results with other realistic data. If you test your XQuery against different but realistic types of data, though, including data that might happen not to be in your immediate corpus, you’ll be able to check whether it is able to handle that alternative input correctly.
 1. **Why test _units_?** If you test your application only at a larger scale (e.g., [*integration testing*](https://en.wikipedia.org/wiki/Integration_testing)) and something doesn’t work as it should, it may be difficult to identify the location of the coding mistake. Because a unit test exercises a small and isolated part of your code, if the test does not return the expected result, the location of the mistake is easier to find.
 
-Be aware that while testing can expose bugs in your code, testing cannot prove the absence of bugs. Your code might have bugs that will show up with types of input that you didn’t think to test, and your tests themselves might have bugs. Testing requires effort because you need to design, implement, and run the tests, and because it often isn’t realistic to think that you’ll test absolutely everything that you could possibly encounter, you’ll want to aim to balance the cost of testing against the likely benefit. 
+Be aware that while testing can expose bugs in your code, testing cannot prove the absence of bugs (see below). Your code might have bugs that will show up with types of input that you didn’t think to test, and your tests themselves might have bugs. Testing requires effort because you need to design, implement, and run the tests, and because it often isn’t realistic to think that you’ll test absolutely everything that you could possibly encounter, you’ll want to aim to balance the cost of testing against the likely benefit. 
 
 eXistentializer automatically creates a location in the project’s directory hierarchy for testing: it creates a *tests* subdirectory with two files, *test-runner.xq* and *test-suite.xq*. These files work with [XQSuite](https://exist-db.org/exist/apps/doc/xqsuite), a test framework for XQuery that is supported by eXist-db. Below you’ll write your own tests in *test-suite.xq* and run them by evaluating *test-runner.xq*. You won’t edit *test-runner.xq*; all of your original code will go in *test-suite.xq* and *test-runner.xq* will just execute whatever it finds in *test-suite.xq*.
 
@@ -32,11 +32,11 @@ declare function f:factorial($n as xs:int) as xs:int {
 };
 ```
 
-User-defined functions must be in a namespace, so it specifies a namespace (`http://www.obdurodon.org`) and binds it to a namespace prefix (`f:`); you’ll probably want to change those for your own functions to use values that are meaningful for your project (XQuery won’t care, but meaningful names make your code easier to understand). This particular function takes an integer `$n` as input and uses it to compute the nth factorial value, so if you were testing this function you might want to test the different types of input it might reasonably and ensure that the output is correct.
+User-defined functions must be in a namespace, so eXistentializer specifies a namespace (`http://www.obdurodon.org`) and binds it to a namespace prefix (`f:`); you’ll probably want to change those for your own functions to use values that are meaningful for your project (XQuery won’t care, but meaningful names make your code easier to understand). This particular function takes an integer `$n` as input and uses it to compute the nth factorial value, so if you were testing this function you might want to test the different types of input it might reasonably receive and ensure that the output is correct.
 
 ### Sample tests
 
-Your datatyping will already raise an error on any input that is not a single integer value, and your code uses an `if/else` construction to deal with two possible types of input values: the value `1` and any other numerical value. The tests that eXistentializer creates for this function look like:
+Your datatyping will already raise an error on any input that is not a single integer value, and your code uses an `if/else` construction to deal with two possible types of input values: the value `1` and any other value that makes it past the datatypeing check, that is, any other integer value. The tests that eXistentializer creates for this function look like:
 
 ```xquery
 xquery version "3.0";
@@ -129,9 +129,10 @@ declare function hoax:round-geo($input as xs:string, $precision as xs:integer) a
         number($input),
         '0.' || string-join((1 to $precision) ! '0')
     )
-};```
+};
+```
 
-There are two functions in this library that share the name `hoax:round-geo()`, one with arity-1 and the other with arity-2, and you’ll want to write tests for both of them. The arity-2 function lets the user supply both the number to be rounded and the precision (number of digits to the right of the decimal point); the arity-1 function accepts only the number to be rounded and then supplies the value `5` when it passes the actual work along to the arity-2 function. Pause for a moment and think about how you might want to test these functions …
+There are two functions in this library that share the name `hoax:round-geo()`, one with arity-1 and the other with arity-2, and you’ll want to write tests for both of them. The arity-2 function lets the user supply both the number to be rounded and the precision (number of digits to the right of the decimal point); the arity-1 function accepts only the number to be rounded and then supplies the value `5` as the preceision when it passes the actual work along to the arity-2 function. Pause for a moment and think about how you might want to test these functions …
 
 ### Test for `hoax:round-geo()`
 
@@ -177,7 +178,7 @@ declare
     };
 ```
 
-The first group of tests calls the arity-1 function and the second group calls the arity-2 function. Because the main purpose of the function is to create rounded output in conformity with the specified (or default) precision, the tests supply different precision values and expect different results. There are six tests in the suite, and when we run them the system reports that all succeed.
+The first group of tests calls the arity-1 function and the second group calls the arity-2 function. Because the main purpose of the function is to create rounded output in conformity with the specified (or default) precision, the tests supply different precision values and expect different results. There are six tests in the suite, and when we run them the system reports that all succeed. The arity-1 version rounds to five places, so we test with input that has fewer than 5 places, exactly 5 places, and more than 5 places, that is, with a representative sample of possibilities. For the arity-2 version we vary both the number of decimal places in the input and the specified precision.
 
 ## Testing strategies
 
@@ -187,11 +188,11 @@ The first group of tests calls the arity-1 function and the second group calls t
 
 ### Expected results
 
-It’s common when developing tests to specify real input but arbitrary output, let the test fail but report the returned value, and then copy and paste the returned value into the test as the expected value. The advantage of this approach is that you let the function perform the computation for you, but that’s useful only if you verify that the result is, indeed, correct, and don’t trust it without verification. 
+It’s common when developing tests to start by specifying real input but arbitrary (that is, incorrect) output, let the test fail and report the returned value, and then copy and paste the returned value into the test as the expected value. The advantage of this approach is that you let the function perform the computation for you, but that’s useful only if you verify that the result is, indeed, correct, and don’t trust it without verification. That is, you might want to use this approach to save time, but if you automatically trust the result without verifying that it is correct, you aren’t really testing your function.
 
-### When to add tests
+### Adding tests
 
-It’s common to write tests like the ones above for any significant user-defined function as you develop the function, whether first (test-driven development) or after you think the function is complete and operating correctly. It’s likely that some of your functions will turn out to have incomplete or incorrect behavior that you hadn’t anticipated, and whenever you change a function to resolve a bug it’s good practice to add a test that confirms that the function is now dealing with the input correctly.
+It’s common to write tests like the ones above for any significant user-defined function as you develop the function, whether first (test-driven development; see above) or after you think the function is complete and operating correctly. It’s likely, though, that some of your functions will turn out to have incomplete or incorrect behavior that you hadn’t anticipated, and whenever you change a function to resolve a bug, it’s good practice to add a test that confirms that the function is now dealing with the input correctly. Some projects operate with a requirement that any bug fix that is incorporated into the code base must be accompanied by a test that would have failed before the change to the code and that now passes.
 
 ### Regression testing
 
@@ -203,4 +204,10 @@ Continuous integration (CI) is a development strategy that runs tests automatica
 
 ## Taking stock
 
-In this lesson we explored how , when, and why we develop tests for user-defined functions. We looked at sample tests for a sample factorial function, and then the sort of tests we would use in Real Life to ensure that geo-coordinates were being rendered the way we expected. Finally, we closed by surveying aspects of testing strategies, ranging from test-driven development to continuous integration.
+In this lesson we explored how , when, and why we develop tests for user-defined functions. We looked at sample tests for a sample factorial function, and then the sort of tests we would use in Real Life to ensure that geo-coordinates were being formatted and rendered the way we expected. Finally, we closed by surveying aspects of testing strategies, ranging from test-driven development to continuous integration.
+
+____
+
+## Notes
+
+The statement about how testing can prove the presence, but not the absence, of bugs is from Edsger W. Dijkstra’s unpublished [On the reliability of programs](https://www.cs.utexas.edu/users/EWD/transcriptions/EWD03xx/EWD303.html).
