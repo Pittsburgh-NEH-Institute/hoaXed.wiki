@@ -173,7 +173,23 @@ Now that we've added the field, we should rebuild, reinstall, and check Monex to
 
 ## Adding our field to our model and view
 
-With our fields constructed and ready to use, we can now update our model and view code for the titles page to use it. To do this we use a function called `ft:query`.
+With our fields constructed and ready to use, we can now update our model and view code for the titles page to use it. To do this we use a function called `ft:query` in a predicate. You can find the full code for this section in *titles.xql* in the branch for this section, but here's the snippet that is relevant to this section.
+
+```
+<m:articles>
+{for $article in $articles[ft:query(., (), map{'fields':('formatted-title')})]
+            let $id as xs:string := 
+                $article/@xml:id ! string()
+            let $title as xs:string := 
+                ft:field($article, "formatted-title")
+return
+            <m:article>
+                <m:id>{$id}</m:id>
+                <m:title>{$title}</m:title>
+            </m:article>
+}</m:articles>
+```
+
 
 
 
