@@ -1,6 +1,6 @@
 ## Recap
 
-In Step 12 you wrote wrote *modules/titles.xql*, which produces the model information for the list of article titles with related bibliographic information (e.g., publication, date, etc.). Same model output looks like:
+In Step 12 you wrote wrote *modules/titles.xql*, which produces the model information for the list of article titles with related bibliographic information (e.g., publication, date, etc.). Sample model output looks like:
 
 ```xml
 <m:article>
@@ -12,7 +12,7 @@ In Step 12 you wrote wrote *modules/titles.xql*, which produces the model inform
 </m:article>
 ```
 
-You selected this information because you want to include it in the formatted list of titles that the user will see, and the article title (`<m:title>`) uses the field you created in Step 12 to move definite and indefinite articles to the end of the title. In the example above, the original XML gives the title as “A Ghost Caught”, but your field returns instead “Ghost Caught, A”. This modification will eventually let you return an alphabetized list of titles that conforms to the convention of moving definite and indefinite articles to the end and not letting them affect the sorting.
+You included this information in the model because you want it to appear in the formatted list of titles that the user will see, and the article title (`<m:title>`) uses the field you created in Step 12 to move definite and indefinite articles to the end of the title. In the example above, the original XML gives the title as “A Ghost Caught”, but your field returns instead “Ghost Caught, A”. This modification will eventually let you return an alphabetized list of titles that conforms to the convention of moving definite and indefinite articles to the end and not letting them affect the sorting.
 
 You also wrote a temporary *views/titles-to-html.xql* file that transforms the model (in the model namespace) into HTML (in the HTML namespace). To simplify the task you transformed the model information into an HTML list, which looks like:
 
@@ -32,9 +32,18 @@ This isn’t the way you want the list of titles to look in the finished site, a
 
 Your goal in this Step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*. So that your users can get to the reading views, though, you’ll first add links to the Titles page.
 
-## Linking from titles to reading views
+## Nouns and verbs
 
-Before you create links to the reading view you need to decide how you want those links to work, that is, what the text of the link should look like in order to navigate to and open the reading view of a particular article. We’ve decided that the link will point to the module and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read.
+Reading an article can be described by what you want to do (read, which is a verb) and what you want to do it to (a specific article, which is a noun). That is, your choices for how to format the URL that will launch the reading view of an article include:
+
+1. http://path-to-app/read?id=GH-19CUK-18380120-P
+2. http://path-to-app/GH-19CUK-18380120-P/read
+
+Each of these approaches has merit and we’ve decided on the first version for this project, so that the link will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. Now that we know the structure we want for our link URL, the next step is to modify the view of the titles list so that clicking on a title will navigate to the appropriate link.
+
+# DJB: RESUME HERE
+
+## Linking from titles to reading views
 
 Each of the source XML files includes a unique `@xml:id` attribute on the root element. For example, “A ghost caught” begins:
 
