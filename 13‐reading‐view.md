@@ -129,19 +129,19 @@ The links from the list of titles point to reading views of the documents, but t
 
 <img width="947" alt="Screenshot 2023-12-06 at 2 08 24 PM" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/6233052/a2ac7415-7dcd-49f6-a837-96816a891a8f">
 
-Writing a transformation from source XML to model and then to view requires knowing what the view should look like, which is why we present it first. In Real Life we would [wireframe](https://en.wikipedia.org/wiki/Website_wireframe) the output first, so that we could make design decisions before writing the code. The plans that led to the output above include the following:
+Writing a transformation from source XML to model and then to view requires first knowing what the view should look like, which is why we present it first in this lesson. In Real Life we would [wireframe](https://en.wikipedia.org/wiki/Website_wireframe) the output first, so that we could make design decisions before writing the code. The plans that led to the output above include the following:
 
 * The header (project title, menu of links to major views) and footer (license information) are boilerplate that appears on all pages, and are supplied by *views/wrapper.xq*.
-* The portion below the header and above the horizontal rule is the text of the article. It opens with the title and a bit of metadata (publication venue, date, word count), followed the by the body. 
-* Mousing over the “ⓘ” after the title provides information about how to use the page.
-* The XML tags references by type, and mousing over the text snippets inside green rectangles shows the reference type. This article has two “ghost” references and one “rapping” reference.
+* The portion below the header and above the horizontal rule is the text of the article. It opens with the title and a bit of metadata (publication venue, date, word count), followed by the full text of the body, with enhancements described below.
+* Mousing over the “ⓘ” after the title provides information about how to use the page. We opted for this type of interface because instructions are primarily for new users, and for experienced users who don’t need them they would squander valuable screen real estate. The mouse-over interface offers a compromise: it makes the instructions available at all times for new users, but in an economical and unobtrusive way.
+* The XML source files tag references by type, and mousing over the text snippets inside green rectangles shows the reference type. This article has two “ghost” references and one “rapping” reference.
 * The portion below the horizontal rule is based on the metadata portion of the model. It starts with a list of ghost references (there are multiple ghost-reference types in the corpus, but in this article the only one is simply “ghost”), and checking the box highlights the associated references in the body.
-* The ghost references are followed by a table of place references with metadata about the places. This metadata is not part of the article XML; it is extracted by *modules/read.xq* from *data/aux_xml/places.xml*. There are no person references in this article, but if there were the view would present a similar table of persons.
+* The ghost references are followed by a table of place references with metadata about the places. This metadata is not part of the article XML; it is extracted by *modules/read.xq* from *data/aux_xml/places.xml* and inserted into the model. There are no person references in this article, but if there were, the reading view would present a similar table of persons.
 * The boxed small text at the bottom of this portion of the page presents metadata about the original publication and the source we used to access it.
 
 ### Creating the model
 
-The model is going to collect and return two types of information. First, it will return the full original TEI document in the TEI namespace. Second, it will collect metadata in the model namespace that we’ll eventually format as an enhancement to the reading view. The enhancement portion of the model for “A Ghost Caught” looks like the following:
+The model is going to collect and return two types of information. First, it will return the full original TEI document in the TEI namespace. Second, it will collect metadata in the model namespace that you’ll eventually format as an enhancement to the reading view. The enhancement portion of the model for “A Ghost Caught” looks like the following:
 
 ```xml
 <m:aux>
@@ -251,6 +251,7 @@ else
     <m:no-result>None</m:no-result>
 ```
 
+# djb: RESUME HERE
 __
 
 
