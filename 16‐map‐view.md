@@ -4,6 +4,9 @@ This section covers the full implementation of a web-based Javascript map, creat
 
 Mapping, and data visualization more generally, is a great tool for communicating research outcomes as part of a digital edition, but in many cases the complexity and consideration required to make a useful and interesting map requires a great deal of technical intervention. The map in this tutorial is very much a minimum viable product, as it does not allow a user to access those articles they might discover. It also uses a contemporary street map layer rather than a historical street map. The underlying data comes from a hand-curated gazetteer, created by cross-referencing historical, geo-referenced maps, contemporary maps, and primary texts like gazetteers and street name lists. The map obscures that some of this research is creative and inferential in an effort to simply convey points relative to other points in the grid. All of this is to say: be cautious about how you visualize your research data and outcomes, especially when that data includes geographic or spatial information!
 
+<img width="1223" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/d11822c9-1661-4ab5-8dd2-d0bc92a0a264">
+
+
 ## Goals
 
 - create a new page in our web app to display a map
@@ -16,5 +19,9 @@ To integrate a Javascript library into an HTML page, we need a very small amount
 At this stage in the project, we have a well-established pipeline for processing data. To create any new feature, we start by creating the model in *modules* to extract only the information we want to use or display to the user. Next, we create a script in the *views* directory which takes the model as its input, and creates an HTML section as its output. In some cases, this requires us to add to our *resources* directory too, to add CSS or images specific to this new page.
 
 To make a map, we will repeat this pipeline, completing most of the development in the view phase. We need to convert the data to a new format, GeoJSON, in order to use it with the Javascript library. [GeoJSON](https://geojson.org/) is just a standardized way of encoding geographic information. To do this, we will use a function called [`xml-to-json()`](https://www.saxonica.com/html/documentation12/functions/fn/xml-to-json.html).
+
+## Create the model
+
+
 
 
