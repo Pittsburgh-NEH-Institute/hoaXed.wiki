@@ -22,6 +22,37 @@ To make a map, we will repeat this pipeline, completing most of the development 
 
 ## Create the model
 
+From the data, we need to get a list of places, their latitude and longitude coordinates, and the titles of any articles in which that place is referenced. This will provide all the data required to create individual points on the map with some embedded information that aids discoverability for users.
+
+We start, as we always do, by copying in namespace and data path variables from a previous file.
+
+```
+(: =====
+Declare namespaces
+===== :)
+declare namespace tei="http://www.tei-c.org/ns/1.0";
+declare namespace m="http://www.obdurodon.org/hoax/model";
+
+declare namespace output = "http://www.w3.org/2010/xslt-xquery-serialization";
+declare option output:method "xml";
+declare option output:indent "no";
+
+(: =====
+Retrieve controller parameters
+
+Default path to data is xmldb:exist:///db/apps/pr-app/data/aux_xml
+===== :)
+declare variable $exist:root as xs:string := 
+    request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string := 
+    request:get-parameter("exist:controller", "/hoaXed");
+declare variable $path-to-data as xs:string := 
+    $exist:root || $exist:controller || '/data';
+    
+declare variable $articles as element(tei:TEI)+ := collection($path-to-data || '/hoax_xml')/tei:TEI;
+```
+
+
 
 
 
