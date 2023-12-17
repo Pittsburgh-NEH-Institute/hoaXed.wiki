@@ -14,7 +14,7 @@ In Step 12 you wrote wrote *modules/titles.xql*, which produces the model inform
 
 You included this information in the model because you want it to appear in the formatted list of titles that the user will see, and the article title (`<m:title>`) uses the field you created in Step 12 to move definite and indefinite articles to the end of the title. In the example above, the original XML gives the title as “A Ghost Caught”, but your field returns instead “Ghost Caught, A”. This modification will eventually let you return an alphabetized list of titles that conforms to the convention of moving definite and indefinite articles to the end and not letting them affect the sorting.
 
-You also wrote a temporary *views/titles-to-html.xql* file that transforms the model (in the model namespace) into HTML (in the HTML namespace). To simplify the task you transformed the model information into an HTML list, which looks like:
+You also wrote a temporary *views/titles-to-html.xql* file that transforms the model (in the model namespace) into HTML (in the HTML namespace). As a simplified temporary view, you transformed the model information into an HTML list, which looks like:
 
 ```html
 <ul>
@@ -30,7 +30,7 @@ This isn’t the way you want the list of titles to look in the finished site, a
 
 ## Goals
 
-Your goal in this Step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*. So that your users can get to the reading views, though, you’ll first add links to the Titles page.
+Your goal in this Step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*. So that your users can get to the reading views, though, you’ll first add links in the Titles page that will let the user click on a title in order to navigate to a reading view of the associated article.
 
 ## Adding links to the Titles page
 
@@ -38,12 +38,14 @@ Your goal in this Step is to create a formatted reading view of each article, wh
 
 The act of reading an article can be described by two things: 1) what you want to do (read, which is a verb) and 2) what you want to do it to (a specific article, which is a noun). The URL that will open the reading view can put either of those items first, and it can format each of them as either a path step or a query-string. That is, your choices for how to format the URL that will launch the reading view of an article include:
 
-1. http://path-to-app/read?id=GH-19CUK-18380120-P
-1. http://path-to-app/read/GH-19CUK-18380120-P
-1. http://path-to-app/GH-19CUK-18380120-P?action=read
-1. http://path-to-app/GH-19CUK-18380120-P/read
+<!-- Backslash to prevent automatic link creation, since these aren’t real links -->
 
-Because your *controller.xql* file rewrites your URLs, all of these URLs can be used to point to the same locations, so the choice of how to represent the URL does not affect the accessibility of your data or the organization of your database hierarchy. Each of these approaches has its own advantages and disadvantages, and we’ve decided to use the first version for this project, so that the path will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. This means that later in this lesson we’ll write a *modules/read.xq* module (with accompanying *views/read-to-html.xq* view resource) and configure it to us the query-string `id` parameter to identify the XML resource to format and return for reading. Before we do that, though, we’ll modify the view of the titles list (*views/titles-to-html.xq*) so that clicking on a title will navigate to the appropriate reading URL.
+1. http\://path-to-app/read?id=GH-19CUK-18380120-P
+1. http\://path-to-app/read/GH-19CUK-18380120-P
+1. http\://path-to-app/GH-19CUK-18380120-P?action=read
+1. http\://path-to-app/GH-19CUK-18380120-P/read
+
+Because you control how your *controller.xql* file rewrites your URLs, all of these URLs could be used to point to the same location, which means that the choice of how to represent the URL does not affect the accessibility of your data or the organization of your database hierarchy. So how should you decide which one to use? Each of these approaches has its own advantages and disadvantages, and we’ve decided to use the first version for this project, so that the path will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. This means that later in this lesson we’ll write a *modules/read.xql* module (with accompanying *views/read-to-html.xql* view resource) and configure it to use the query-string `id` parameter to identify the XML resource to format and return for reading. Before we do that, though, we’ll modify the view of the titles list (*views/titles-to-html.xql*) so that clicking on a title will navigate to the appropriate reading URL.
 
 ### Linking from list of titles to reading views
 
@@ -131,12 +133,12 @@ The links from the list of titles point to reading views of the documents, but t
 
 Writing a transformation from source XML to model and then to view requires first knowing what the view should look like, which is why we present it first in this lesson. In Real Life we would [wireframe](https://en.wikipedia.org/wiki/Website_wireframe) the output first, so that we could make design decisions before writing the code. The plans that led to the output above include the following:
 
-* The header (project title, menu of links to major views) and footer (license information) are boilerplate that appears on all pages, and are supplied by *views/wrapper.xq*.
+* The header (project title, menu of links to major views) and footer (license information) are boilerplate that appears on all pages, and are supplied by *views/wrapper.xql*.
 * The portion below the header and above the horizontal rule is the text of the article. It opens with the title and a bit of metadata (publication venue, date, word count), followed by the full text of the body, with enhancements described below.
 * Mousing over the “ⓘ” after the title provides information about how to use the page. We opted for this type of interface because instructions are primarily for new users, and for experienced users who don’t need them they would squander valuable screen real estate. The mouse-over interface offers a compromise: it makes the instructions available at all times for new users, but in an economical and unobtrusive way.
 * The XML source files tag references by type, and mousing over the text snippets inside green rectangles shows the reference type. This article has two “ghost” references and one “rapping” reference.
 * The portion below the horizontal rule is based on the metadata portion of the model. It starts with a list of ghost references (there are multiple ghost-reference types in the corpus, but in this article the only one is simply “ghost”), and checking the box highlights the associated references in the body.
-* The ghost references are followed by a table of place references with metadata about the places. This metadata is not part of the article XML; it is extracted by *modules/read.xq* from *data/aux_xml/places.xml* and inserted into the model. There are no person references in this article, but if there were, the reading view would present a similar table of persons.
+* The ghost references are followed by a table of place references with metadata about the places. This metadata is not part of the article XML; it is extracted by *modules/read.xql* from *data/aux_xml/places.xml* and inserted into the model. There are no person references in this article, but if there were, the reading view would present a similar table of persons.
 * The boxed small text at the bottom of this portion of the page presents metadata about the original publication and the source we used to access it.
 
 ### Creating the model
