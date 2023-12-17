@@ -1,3 +1,4 @@
+[wip]
 ## Data visualization, mapping
 
 This section covers the full implementation of a web-based Javascript map, created dynamically using the data in the corpus. This visualization is intended to serve as a discovery tool for articles, to convey the distribution of the corpus in London and the surrounding area, and to demonstrate how external APIs and libraries can be implemented in an eXist-db application.
@@ -244,7 +245,7 @@ for (const feature of geojson.features) {
 </html:div>
 
 </html:section>
-
+```
 
 
 
