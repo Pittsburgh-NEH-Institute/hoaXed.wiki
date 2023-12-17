@@ -145,6 +145,106 @@ Above is the predicate for your reference for formatting. This is really just a 
 }
     </m:geo-places>
 ```
+## Create the view
+
+In the *views* subdirectory, we create a new file called *maps-to-html.xql* and add in our usual set up declarations.
+
+```xquery
+
+(: Declare namespaces :)
+declare namespace html="http://www.w3.org/1999/xhtml";
+declare namespace hoax ="http://www.obdurodon.org/hoaxed";
+declare namespace tei="http://www.tei-c.org/ns/1.0";
+declare namespace m="http://www.obdurodon.org/hoax/model";
+declare namespace console="http://existdb.org/xquery/console";
+declare namespace xi="http://www.w3.org/2001/XInclude";
+
+declare namespace output = "http://www.w3.org/2010/xslt-xquery-serialization";
+declare option output:method "xml";
+declare option output:indent "no";
+
+declare variable $exist:root as xs:string := request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string := request:get-parameter("exist:controller", "/hoaXed");
+
+declare variable $data as document-node() := request:get-data();
+```
+
+With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial we want to work with, we need to add a few extra elements to our `<head>` element, we need a `<div>` with an ID value `map`, and we need a `<script>` element in our HTML which will contain all of the JS and our geodata. The geodata is going to be in JSON format. After we make the necessary additions to the head and CSS, we want to focus on that geodata. Almost everything else will be copied into the view module from the tutorial.
+
+We recommend getting the map to load from the view using the sample data first, then try to render it with project data after that. It can be challenging to troubleshoot with your data if you aren’t sure why the map won’t render from the start. We're going to “fast forward” the troubleshooting to get the sample data map to load, but we recommend going step-by-step through the Mapbox tutorial before you resume this part of the stage.
+
+To make the implementation of this more manageable, we declare variables to contain the first part of the Javascript, the data we want to map, and the ending part of the Javascript. Then, inside the HTML section we will render to the user, we can concatenate those variables together to create a single script. Below is the full script we use to render the sample data in full.
+
+```xquery
+
+declare variable $js-front as xs:string := "mapboxgl.accessToken = 'pk.eyJ1IjoiZ2FiaWtlYW5lIiwiYSI6ImNqdWlzYWwxcTFlMjg0ZnBnM21kem9xZm4ifQ.CQ5LDwZO32ryoGVb-QQwCg';
+const map = new mapboxgl.Map({
+  container: 'map',
+  style: 'mapbox://styles/mapbox/light-v10',
+  center: [-96, 37.8],
+  zoom: 3
+});
+
+";
+declare variable $js-marker-data as xs:string := "const geojson = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [-77.032, 38.913]
+      },
+      properties: {
+        title: 'Mapbox',
+        description: 'Washington, D.C.'
+      }
+    },
+    {
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [-122.414, 37.776]
+      },
+      properties: {
+        title: 'Mapbox',
+        description: 'San Francisco, California'
+      }
+    }
+  ]
+};";
+
+declare variable $js-back as xs:string := "// add markers to map
+for (const feature of geojson.features) {
+  // create a HTML element for each feature
+  const el = document.createElement('div');
+  el.className = 'marker';
+
+  // make a marker for each feature and add to the map
+  new mapboxgl.Marker(el)
+  .setLngLat(feature.geometry.coordinates)
+  .setPopup(
+    new mapboxgl.Popup({ offset: 25 }) // add popups
+      .setHTML(
+       `<h3>${feature.properties.name}</h3>
+        <p>${feature.properties.appears}</p>`
+      )
+  )
+  .addTo(map);;
+};";
+
+<html:section id="map-viz"> 
+
+<html:div id="map"></html:div>
+
+<html:div id="drawingPara">
+    <html:script>
+        {concat($js-front, $js-marker-data, $js-back)}
+    </html:script>
+</html:div>
+
+</html:section>
+
 
 
 
