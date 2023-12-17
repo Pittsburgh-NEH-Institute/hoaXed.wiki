@@ -30,7 +30,9 @@ This isn’t the way you want the list of titles to look in the finished site, a
 
 ## Goals
 
-Your goal in this Step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*. So that your users can get to the reading views, though, you’ll first add links in the Titles page that will let the user click on a title in order to navigate to a reading view of the associated article.
+Your goal in this Step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*, as well as some new functions (in *modules/functions.xqm*) and fields (in *collection.xconf*) that will be used to construct the reading view. So that your users can get to the reading views, though, you’ll first add links in the Titles page that will let the user click on a title in order to navigate to a reading view of the associated article.
+
+This lesson is long because it does a lot of work, so if seems like more than you want to absorb in a single sitting, feel free to follow the hierarchy and read it in stages.
 
 ## Adding links to the Titles page
 
@@ -45,7 +47,7 @@ The act of reading an article can be described by two things: 1) what you want t
 1. http\://path-to-app/GH-19CUK-18380120-P?action=read
 1. http\://path-to-app/GH-19CUK-18380120-P/read
 
-Because you control how your *controller.xql* file rewrites your URLs, all of these URLs could be used to point to the same location, which means that the choice of how to represent the URL does not affect the accessibility of your data or the organization of your database hierarchy. So how should you decide which one to use? Each of these approaches has its own advantages and disadvantages, and we’ve decided to use the first version for this project, so that the path will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. This means that later in this lesson we’ll write a *modules/read.xql* module (with accompanying *views/read-to-html.xql* view resource) and configure it to use the query-string `id` parameter to identify the XML resource to format and return for reading. Before we do that, though, we’ll modify the view of the titles list (*views/titles-to-html.xql*) so that clicking on a title will navigate to the appropriate reading URL.
+Because you control how your *controller.xql* file rewrites your URLs, all of these URLs could be used to point to the same location, which means that the choice of how to represent the URL does not affect the accessibility of your data or the organization of your database hierarchy. So how should you decide which one to use? Each of these approaches has its own advantages and disadvantages, and we’ve decided to use the first (verb-first) version for this project, so that the path will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. This means that later in this lesson we’ll write a *modules/read.xql* module (with accompanying *views/read-to-html.xql* view resource) and configure it to use the query-string `id` parameter to identify the XML resource to format and return for reading. Before we do that, though, we’ll modify the view of the titles list (*views/titles-to-html.xql*) so that clicking on a title will navigate to the appropriate reading URL.
 
 ### Linking from list of titles to reading views
 
@@ -55,11 +57,11 @@ Each of the source XML files includes a unique `@xml:id` attribute on the root e
 <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="GH-GNCCO-18581204">
 ```
 
-`@xml:id` values must begin with a letter and can contain only letters, digits, and three punctuation characters: hyphen, underscore, and dot. Because we plan to use the `@xml:id` on the root `<TEI>` element to identify a unique article in the corpus, these values must be unique, but otherwise we can use any values we want that conform to the restrictions on character makeup. The strategy we adopted here is that the identifier has three parts, separated by hyphens:
+`@xml:id` values must begin with a letter and can contain only letters, digits, and three punctuation characters: hyphen, underscore, and dot. Because we plan to use the `@xml:id` on the root `<TEI>` element to identify a unique article in the corpus, these values must be unique, but otherwise we can use any values we want that conform to the restrictions on character makeup. The strategy we adopted for this project is that the identifier has three parts, separated by hyphens:
 
 1. All identifiers begin with “GH” (for “ghost hoax”).
 1. The second part represents the collection where the article was found. In the example above, “GNCCO” stands for “Gale nineteenth-century collections online”, located at [https://www.gale.com/primary-sources/nineteenth-century-collections-online](https://www.gale.com/primary-sources/nineteenth-century-collections-online).
-1. The third part is usually an eight-digit date in ISO 8601 format, where the first four digits are the year, the next two are the month, and the last two  are the day of the month. (ISO is commercial and their published standards documents are expensive, but good basic summaries are freely available, e.g., at [Wikipedia](https://www.iso.org/iso-8601-date-and-time-format.html).) 
+1. The third part is usually an eight-digit date in ISO 8601 format, where the first four digits are the year, the next two are the month, and the last two  are the day of the month. (ISO is commercial and their published standards documents are expensive, but good basic summaries are freely available at, e.g., the [Wikipedia ISO 8601 page](https://en.wikipedia.org/wiki/ISO_8601).) 
 
 The date portion is intended to represent the date of publication, but because it is possible for two articles with the same publication date to appear in the same resource, we added a fourth field (a single upper-case letter) after a hyphen where needed. For example, the corpus contains values “GH-19CUK-18380120-G” and “GH-19CUK-18380120-P”. The choice of letter is ultimately arbitrary, as long as no two articles wind up with the same identifiers. We noticed a few inconsistencies in our identifiers, and in Real Life we would have edited them to make our use of the system more convenient, which would make it easier to debug any incorrect identifiers. In this case, though, because the inconsistencies do not impinge on the functionality, we did not prioritize correcting them.
 
@@ -99,13 +101,13 @@ for $item in $data//m:article
 }</html:section>
 ```
 
-Note that we now prepend the string “?id=” to the retrieved identifier (line 4) and then construct a URL in the link by prepending “read” to that augmented identifier (line 13). The `||` in line 3 is the [concatenation operator](https://www.w3.org/TR/xpath-31/#id-string-concat-expr); it has the same meaning as using the `concat()` function, but in this context we find `||` easier to read. The curly braces in line 13 have their usual XQuery function, which means so the value of the `@href` attributes is formed by concatenating the literal string `"read"` with the value of the `$title` variable.
+Note that we now prepend the string “?id=” to the retrieved identifier and then construct a URL in the link by prepending “read” to that augmented identifier. The character sequence `||` is the [concatenation operator](https://www.w3.org/TR/xpath-31/#id-string-concat-expr); it has the same meaning as using the `concat()` function, but in this context we find `||` easier to read. The curly braces have their usual XQuery function, which means so the value of the `@href` attributes is formed by concatenating the literal string `"read"` with the value of the `$title` variable.
 
 If you rebuild your app and reload, your list of article titles should look something like the following excerpt:
 
 <img width="350" alt="Screenshot 2023-12-06 at 1 43 25 PM" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/6233052/a9dc4537-9635-4fc3-8dda-388d57ac2edb">
 
-The identifier is no longer it’s own line because it’s been incorporated as an `@href` attribute on the `<a>` link that is wrapped around the title text. Titles are green because that’s how our CSS styles HTML `<a>` elements. The relevant parts of *resources/css/hoax.css* are:
+The identifier is no longer its own line because it’s been incorporated as an `@href` attribute on the `<a>` link that is wrapped around the title text. Titles are green because that’s how our CSS styles HTML `<a>` elements. The relevant parts of *resources/css/hoax.css* are:
 
 ```css
 :root {
@@ -137,7 +139,7 @@ Writing a transformation from source XML to model and then to view requires firs
 * The portion below the header and above the horizontal rule is the text of the article. It opens with the title and a bit of metadata (publication venue, date, word count), followed by the full text of the body, with enhancements described below.
 * Mousing over the “ⓘ” after the title provides information about how to use the page. We opted for this type of interface because instructions are primarily for new users, and for experienced users who don’t need them they would squander valuable screen real estate. The mouse-over interface offers a compromise: it makes the instructions available at all times for new users, but in an economical and unobtrusive way.
 * The XML source files tag references by type, and mousing over the text snippets inside green rectangles shows the reference type. This article has two “ghost” references and one “rapping” reference.
-* The portion below the horizontal rule is based on the metadata portion of the model. It starts with a list of ghost references (there are multiple ghost-reference types in the corpus, but in this article the only one is simply “ghost”), and checking the box highlights the associated references in the body.
+* The portion below the horizontal rule summarizes specific types of information contained in the article. It starts with a list of ghost references (there are multiple ghost-reference types in the corpus, but in this article the only one is simply “ghost”), and checking the box highlights the associated references in the body.
 * The ghost references are followed by a table of place references with metadata about the places. This metadata is not part of the article XML; it is extracted by *modules/read.xql* from *data/aux_xml/places.xml* and inserted into the model. There are no person references in this article, but if there were, the reading view would present a similar table of persons.
 * The boxed small text at the bottom of this portion of the page presents metadata about the original publication and the source we used to access it.
 
@@ -173,7 +175,7 @@ The model is going to collect and return two types of information. First, it wil
 </m:aux>
 ```
 
-Returning the full story as TEI XML (in the TEI, and not the model, namespace) blurs the model ~ view distinction. We nonetheless find it useful here because the reading view renders almost all of the TEI `<text>` and parts of the `<teiHeader>`, and we decided that transforming that wholesale, in a non-selective way, into the model namespace would complicate the code without adding any meaningful value. 
+In most of the site we use three namespaces for three distinct purposes: the source data is in the TEI namespace, the model is in the model namespace, and the view is in the HTML. Returning the full story in the TEI namespace as part of the model blurs that distinction. We nonetheless find it useful here because the reading view renders almost all of the TEI `<text>` and parts of the `<teiHeader>`, and we decided that transforming that wholesale, in a non-selective way, into the model namespace would complicate the code without adding any meaningful value. 
 
 Our complete *modules/read.xql*, which we discuss in detail below, looks as follows:
 
@@ -253,7 +255,91 @@ else
     <m:no-result>None</m:no-result>
 ```
 
+We’ve divided the XQuery into sections and labeled each with a comment. Those sections are:
+
+#### Import the function library from _modules/functions.xqm_ 
+
+You’ll use two functions from that library, `hoax:get-place-info()` and `hoax:get-person-info()`, when you create the model later in this XQuery. As a reminder, the syntax for importing a function library specifies the mapping from namespace prefix to namespace and also provides a *location hint* with the filename of the library module.
+
+#### Declare the usual namespaces
+
+The `output` namespace is used to communicate to eXist-db how to serialize the output, and in this case you ask for XML (because the output of this XQuery will serve as the XML input into the XQuery that creates the view). You tell the serializer not to pretty-print the output because it isn’t intended to be read directly by a human (which is where pretty-printing is useful) and pretty-printing can sometimes introduce whitespace errors.
+
+#### Retrieve the controller parameters from the controller
+
+These parameters are automatically available in the controller, and to make them available the modules that construct your model you pass them along in the forward statement with the following code in *controller.xql*:
+
+```xml
+<forward url="{concat($exist:controller, '/modules', $exist:path, '.xql')}">
+  <add-parameter name="exist:root" value="{$exist:root}"/>
+  <add-parameter name="exist:controller" value="{$exist:controller}"/>
+  <add-parameter name="exist:prefix" value="{$exist:prefix}"/>
+</forward>
+```
+
+The part of *modules/read.xql* that retrieves these values from the controller is:
+
+```xquery
+declare variable $exist:root as xs:string := request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string := request:get-parameter("exist:controller", "/hoaXed");
+declare variable $path-to-data as xs:string := $exist:root || $exist:controller || '/data/hoax_xml//';
+```
+
+The `request:get-parameter()` function lets you specify a default in case the value isn’t available, and you use the standard installation locations as the default values. This makes it possible to access the model directly with a URL like http\://localhost:8080/exist/apps/hoaXed/modules/read.xql, where the trailing `".xql"` tells the controller not to rewrite the URL, that is, not to pass it through the code that creates the view. Being able to return the model output before it is transformed into the view can be useful for debugging purposes, since it lets you isolate the code that creates the model from the code that creates the view when you need to find the location of a coding error.
+
+#### Retrieve query parameters
+
+eXist-db automatically parses the query string (the part of the URL after a question mark) into name/value pairs, and this script looks for two parameters. In addition to the `id` parameter, discussed above, it also supports a `term` parameter, which, as we’ll discuss later, lets the user search for articles that contain a particular term. We won’t use the `term` parameter in this lesson; the XQuery supplies an empty sequence (`()`) as a default value, which means that, when it comes time to search for articles, the results will not be filtered by any specified term, that is, that all articles that match the `id` value will be returned. Since `id` values are unique, a search by `id` must return either one article or, if a non-existent `id` is specified, zero articles. Users who go through your interface should never submit a non-existent `id` because you create only valid links when you build the revised Titles page, but users can bypass your form and type directly into the browser address bar (or send queries directly into eXist-db in other ways), and it’s best to anticipate possibly erroneous outcome and handle it explicitly, as we discuss below.
+
+#### Retrieve auxiliary data
+
+As discussed above, the text of the reading view will be followed by tables of places and persons mentioned in the article, but that metadata (for example, place types, coordinates, settlement (location), and parent place (larger, containing location, if peresent)) is not present in the article. This XQuery will extract the relevant information from the auxiliary *data/aux_xml/places.xml* and *data/aux_xml/people.xml* files.
+
+The body of the XQuery begins by retrieving the full `<TEI>` element from the article (if present) and binding it to the variable name `$article`. The `ft:query()` function in the predicate says to filter the results (the dot, as the first argument, means to apply the predicate to anything on the specified path) to keep only values that contain the `$term` as part of the content. You’ll use the `$term` parameter to control searching later, but because it is empty in this case, it performs no filtering, but the argument must nonetheless be there (as the default empty sequence) to help `ft:query()` recognize that the following map is the third argument to the function. That third argument is where a query can specify information about fields to retrieve, and this query asks for the `word-count`, `formatted-publisher`, and `formatted-date` fields. When you need to use the values you’ll specify them with `ft:field()`, but `ft:field()` works only with fields that were part of the original `ft:query()` that retrieved content from the database.
+
+#### Fields used in the reading view
+
+We discussed the `formatted-title` field in detail earlier. The `formatted-date` field transforms an ISO date, so that, for example, it transforms an ISO value of `1858-12-04` in the XML to a human-friendly “December 4, 1858”. It chains together (pipelines) two XPath library functions to do that: [`xs:date()`](https://www.w3.org/TR/xpath-functions-31/#constructor-functions-for-xsd-types), which causes an ISO date expressed as a string, as it is in the XML, to be recognized as the `xs:date` datatype, and [`format-date()`](https://www.w3.org/TR/xpath-functions-31/#func-format-date), which performs the formatting. The code that creates the field, which is part of *collection.xconf*, is:
+
+```xml
+<field name="formatted-date" 
+  expression="descendant::tei:sourceDesc/descendant::tei:bibl/tei:date/@when
+  ! xs:date(.)
+  ! format-date(., '[MNn] [D], [Y]')"/>
+```
+
+The `word-count` field is defined in *collection.xconf* as:
+
+```xml
+<field
+  name="word-count"
+  expression="descendant::tei:body => hoax:word-count()"/>
+```
+
+which invokes the `hoax:word-count()` function that we define in *modules/functions.xqm*:
+
+```xquery
+declare function hoax:word-count($body as element(tei:body)) as xs:integer {
+   count(tokenize($body))
+};
+```
+
+The arity-one XPath [`tokenize()`](https://www.w3.org/TR/xpath-functions-31/#func-tokenize) function first *atomizes* its argument (throws away any markup) and then splits the plain-text result into words on sequences of whitespace.
+
+#### If the `id` is invalid and no article is found
+
+The code that retrieves `<TEI>` elements (that is, articles) that match the specified `id` value has a result type of `element(tei:TEI)?`, which means that it must retrieve either zero or one article. The XQuery tests that result with an `if/then/else` expression. If no article is found, the `else` clause (at the end of the XQuery) returns an `<m:no-result>` element, which the view code can turn into an explanatory, user-friendly message. If an article is found, the code in the `then` clause processes it.
+
+#### Retrieving the TEI XML
+
+The results are wrapped in an `<m:result>` element, the first child of which will be a TEI document in the TEI namespace. The XQuery copies this retrieved XML into the output with the eXist-db [`util:expand()`](https://exist-db.org/exist/apps/fundocs/index.html) function, which, as the documentation explains:
+
+> Creates an in-memory copy of the passed node set, using the specified serialization options. By default, full-text match terms will be tagged with &lt;exist:match&gt; and XIncludes will be expanded.
+
+Had we specified a query term, it would have been tagged for subsequent highlighting or other processing, but because the value of `$term` is empty at this point, no such tagging happens. Because we also don’t specify any serialization options, the end result is that the TEI document is copied exactly as is. 
+
 # djb: RESUME HERE
+
 __
 
 
