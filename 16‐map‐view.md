@@ -12,7 +12,7 @@ Mapping, and data visualization more generally, is a great tool for communicatin
 - create a new page in our web app to display a map
 - use the Mapbox GL JS Javascript [custom marker tutorial](https://docs.mapbox.com/help/tutorials/custom-markers-gl-js/)
 
-To integrate a Javascript library into an HTML page, we need a very small amount of Javascript knowledge we can get from looking things up on line as we go along. More important than Javascript knowledge, we need to know how to troubleshoot effectively, read error messages, and edit code incrementally. If you plan to code along with this stage in the tutorial, we recommend reading through the Mapbox tutorial in full first. You might also want to spend some time poking around in their documentation to become more familiar with the tool. We selected Mapbox because of their extensive public documentation and relatively low barriers to entry. To create your own Mapbox maps, you will need to generate your own public API keys and hold an account with them. For the number of API calls our project generates, the service has historically been free. Tool selection when it comes to external service providers is an important aspect of project lifecycle planning, so consider carefully which resources may be best for you. If a static map will be an effective visualization tool for your data and research goals, a static map is a good way to proceed! Javascript library mapping is just one of the many options for spatial visualizations.
+To integrate a Javascript library into an HTML page, we need a very small amount of Javascript knowledge we can get from looking things up on line as we go along. More important than Javascript knowledge, we need to know how to troubleshoot effectively, read error messages, and edit code incrementally. If you plan to code along with this stage in the tutorial, we recommend reading through the Mapbox tutorial in full first. You might also want to spend some time poking around in their documentation to become more familiar with the tool. We selected Mapbox because of their extensive public documentation and relatively low barriers to use. To create your own Mapbox maps, you will need to generate your own public API keys and hold an account with them. For the number of API calls our project generates, the service has historically been free. Tool selection when it comes to external service providers is an important aspect of project lifecycle planning, so consider carefully which resources may be best for you. If a static map will be an effective visualization tool for your data and research goals, a static map is a good way to proceed! Javascript library mapping is just one of the many options for spatial visualizations.
 
 ## Drafting the pipeline
 
@@ -22,7 +22,7 @@ To make a map, we will repeat this pipeline, completing most of the development 
 
 ## Create the model
 
-From the data, we need to get a list of places, their latitude and longitude coordinates, and the titles of any articles in which that place is referenced. This will provide all the data required to create individual points on the map with some embedded information that aids discoverability for users.
+From the data, we need to get a list of places, their latitude and longitude coordinates, and the titles and IDs of any articles in which that place is referenced. This will provide all the data required to create individual points on the map with some embedded information that aids discoverability for users.
 
 We start, as we always do, by copying in namespace and data path variables from a previous file.
 
@@ -39,8 +39,6 @@ declare option output:indent "no";
 
 (: =====
 Retrieve controller parameters
-
-Default path to data is xmldb:exist:///db/apps/pr-app/data/aux_xml
 ===== :)
 declare variable $exist:root as xs:string := 
     request:get-parameter("exist:root", "xmldb:exist:///db/apps");
@@ -51,6 +49,103 @@ declare variable $path-to-data as xs:string :=
     
 declare variable $articles as element(tei:TEI)+ := collection($path-to-data || '/hoax_xml')/tei:TEI;
 ```
+
+Next, we set up our output element and return the place names in *places.xml* so we have them available. Not every place name in the gazetteer will appear in the final output, but think of this step as a way to make sure all the data we need will be available.
+
+```xquery
+<m:geo-places>
+{
+  for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place 
+    let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
+    return
+         <m:name>{$place-name}</m:name>
+ }
+</m:geo-places>
+```
+
+For each entry in the `tei:place` elements, let `$place-name` be a string of the `tei:placeName` element or elements, and return that string inside an element called `<m:name>`.
+
+Now we only want the placess that have been geocoded, so we can use the `where` operator to filter.
+
+```xquery
+<m:geo-places>
+{
+  for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place 
+    let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
+    let $geo :=$entry/tei:location/tei:geo
+    where exists($geo)
+    return
+         <m:name>{$place-name}</m:name>
+ }
+</m:geo-places>
+```
+
+Now that we have filtered for only the places which have a `<tei:geo>` element, we can add in data from the articles where those places are referenced. We will do this with a predicate, which will help us filter which articles contain place names. Then, we will return those article IDs and titles as elements.
+
+```xquery
+<m:geo-places>
+{
+  for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place 
+    let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
+    let $geo :=$entry/tei:location/tei:geo
+
+    let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName]
+
+    where exists($geo)
+    return
+      <m:place>
+        <m:name>
+        {$place-name}
+        </m:name>
+        <m:articles>
+            {for $article in $articles
+                return <m:article>{$article/@xml:id, $article/descendant::tei:titleStmt/tei:title ! string(.)}</m:article>}
+        </m:articles> 
+      </m:place>
+ }
+</m:geo-places>
+```
+
+When we run this, you might notice that the output isn’t what you may have expected. In this case, we are filtering all of the articles which contain a place name and returning them, but we aren’t filtering for the specific place we want to return. To do this, we should try to match the `xml:id` of the gazetteer entry to the the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
+
+![placesxml](https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279)
+
+Those unique IDs will allow us to match the article to the place name using another predicate. Let's change the `let` statement to include the new secondary predicate.
+
+```xquery
+let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName[substring-after(@ref, '#') eq $entry/@xml:id]]
+```
+
+Now instead of returning every article which contains a place name, this should only return the articles which contain the specified place name. Finally, we want to add the latitude and longitude to the model so we can use it to make a map later on. This information is stored in the index, so we can use a predicate and `ft:query()` to make it available to use. We want the predicate to be on the variable that contains the full path, so we return back to the place name `for` loop declaration to add it.
+
+`[ft:query(., (), map{'fields':('format-lat','format-long')})]`
+
+Above is the predicate for your reference for formatting. This is really just a predicate with a function, even though it looks more complicated! Below is the extended script. From here, we can move on to creating the view!
+
+```xquery
+<m:geo-places>
+{
+  for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place[ft:query(., (), map{'fields':('format-lat','format-long')})]
+    let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
+    let $geo :=$entry/tei:location/tei:geo
+    let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName[substring-after(@ref, '#') eq $entry/@xml:id]]
+                                               
+    where exists($geo)
+    return
+     <m:place>
+        <m:name>{$place-name}</m:name>
+        <m:geo>
+            <m:lat>{ft:field($entry, 'format-lat')}</m:lat>
+            <m:long>{ft:field($entry, 'format-long')}</m:long>
+            <m:articles>{for $article in $articles
+                      return <m:article>{$article/@xml:id, $article/descendant::tei:titleStmt/tei:title ! string(.)}</m:article>}
+            </m:articles>
+        </m:geo>
+    </m:place>
+}
+    </m:geo-places>
+```
+
 
 
 
