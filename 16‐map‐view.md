@@ -248,12 +248,35 @@ for (const feature of geojson.features) {
 ```
 In order to get the edition data into JSON, we will store the data in maps and arrays and transform it to JSON using a function. XQuery maps are a data structure of key-value pairs. A value is the data you are storing, and the key is its name. Arrays are similar to sequences, but allow for more nested information. You should read the *XQuery for Humanists* section on maps and arrays to get a better sense of how to use them, starting on page 139. Here's an example from the authors of *XQuery for Humanists* that on which we will be modeling our next steps.
 
-<script src="https://gist.github.com/CliffordAnderson/c174928e43e7d4ab9115a4dadd68c74e.js"></script>
-
-
-
-
+```xquery
+let $doc :=
+  <map xmlns="http://www.w3.org/2005/xpath-functions">
+    <array key="workshops">
+          <map>
+            <array key="XQuery">
+             <map>
+                <string key="leader">Cliff</string>
+                <string key="institution">Vanderbilt University</string>             
+             </map> 
+             <map>
+                <string key="leader">Joe</string>
+                <string key="institution">Department of State</string>            
+             </map>
+            </array>
+          </map>
+      </array>
+ </map>
+return fn:xml-to-json($doc) 
 ```
+When we evaluate this simple example in eXide, our Text Output results look like this:
+
+```xquery
+{"workshops":[{"XQuery":[{"leader":"Cliff","institution":"Vanderbilt University"},{"leader":"Joe","institution":"Department of State"}]}]}
+```
+
+The `xml-to-json()` function will be the simplest method for transforming our structured data into a flat JSON object. Below, you can find the variable we will eventually use to fill in all of the data, but for now it just creates a spot for every place in the data, but with the same sample data as before. 
+
+```xquery
 declare variable $map as element(fn:map) := <fn:map>
     <fn:string
         key='type'>FeatureCollection</fn:string>
@@ -286,6 +309,62 @@ declare variable $map as element(fn:map) := <fn:map>
         }
     </fn:array>
 </fn:map>; 
+```
+Play around with rendering the output of this variable in your browser to get a sense of how it looks. Next, we want to convert this variable to JSON.
+
+`declare variable $geojson as xs:string := concat('const geojson = ', xml-to-json($map), ';') ;`
+
+This variable concatenates the Javascript variable declaration with the JSON, which has been converted using the function we referenced earlier. You can also print this output in the browser to take a look at it, but if we want to render the map, we have to replace our previous test data with the newly constructed data.
+
+```xquery
+<html:script>
+        {concat($js-front, $geojson, $js-back)}
+    </html:script>
+```
+When we save and check the output in the browser, you should see a map display with just one point on it. When you inspect the results in the browser (you can right click and inspect), you should see the same feature repeated over and over. Our next step will be to vary the data so we have many different features, instead of overlapping examples.
+
+<img width="1307" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/f58d3156-8d37-4333-8516-81741d8ecae2">
+
+To do this, we want to go back to the `for` loop we created to make each feature and add some `let` statements. This way, we can get information for each place and store it in its own feature map. We are adding the full variable declaration below, but it‘s important to remember to develop each step iteratively. When writing the code originally, each step required troubleshooting and testing. Adding and invoking every variable at once would have resulted in a much more complicated debugging process.
+
+```xquery
+declare variable $map as element(fn:map) := <fn:map>
+    <fn:string
+        key='type'>FeatureCollection</fn:string>
+    <fn:array
+        key='features'>
+        {
+            for $place in $data/descendant::m:geo-places/m:place
+            let $name as xs:string := $place/m:name ! string(.)
+            let $lat as xs:double := $place/descendant::m:lat ! number(.)
+            let $long as xs:double := $place/descendant::m:long ! number(.)
+            let $titles as xs:string* :=$place/descendant::m:article ! string(.)
+            let $print-titles as xs:string := string-join($titles, ', ')
+            return
+                <fn:map>
+                    <fn:string
+                        key='type'>Feature</fn:string>
+                    <fn:map
+                        key='geometry'>
+                        <fn:string
+                            key='type'>Point</fn:string>
+                        <fn:array
+                            key='coordinates'>
+                            <fn:number>{$long}</fn:number>
+                            <fn:number>{$lat}</fn:number>             
+                        </fn:array>
+                    </fn:map>
+                    <fn:map
+                        key='properties'>
+                      <fn:string
+                            key='name'>{$name}</fn:string>
+                      <fn:string
+                            key="appears">Appears in {$print-titles}</fn:string>
+                    </fn:map>
+                </fn:map>
+        }
+    </fn:array>
+</fn:map>;
 ```
 
 
