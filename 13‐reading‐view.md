@@ -1,6 +1,6 @@
 ## Recap
 
-In Step 12 you wrote wrote *modules/titles.xql*, which produces the model information for the list of article titles with related bibliographic information (e.g., publication, date, etc.). Sample model output looks like:
+In Step 12 you wrote wrote *modules/titles.xql*, which creates the model information for the list of article titles with related bibliographic information (e.g., publication, date, etc.). Your sample model output looked like:
 
 ```xml
 <m:article>
@@ -12,7 +12,7 @@ In Step 12 you wrote wrote *modules/titles.xql*, which produces the model inform
 </m:article>
 ```
 
-You included this information in the model because you want it to appear in the formatted list of titles that the user will see, and the article title (`<m:title>`) uses the field you created in Step 12 to move definite and indefinite articles to the end of the title. In the example above, the original XML gives the title as “A Ghost Caught”, but your field returns instead “Ghost Caught, A”. This modification will eventually let you return an alphabetized list of titles that conforms to the convention of moving definite and indefinite articles to the end and not letting them affect the sorting.
+You included this information in the model because you want it to appear in the formatted list of titles that the user will see, and the article title (`<m:title>`) uses the field you created in Step 12 to move definite and indefinite articles to the end of the title. For example, the original XML of the item above gives the title as “A Ghost Caught”, but your field returns instead “Ghost Caught, A”. This modification will eventually let you produce an alphabetized list of titles that conforms to the convention of moving definite and indefinite articles to the end and not letting them affect the sorting.
 
 You also wrote a temporary *views/titles-to-html.xql* file that transforms the model (in the model namespace) into HTML (in the HTML namespace). As a simplified temporary view, you transformed the model information into an HTML list, which looks like:
 
@@ -26,7 +26,7 @@ You also wrote a temporary *views/titles-to-html.xql* file that transforms the m
 </ul>
 ```
 
-This isn’t the way you want the list of titles to look in the finished site, and you’ll modify the formatting in Step 15, but for now you’ll work with this temporary representation.
+This isn’t the way you want the list of titles to look in the finished site, and you’ll modify the HTML structure to produce that finished view in Step 15, but for now you’ll work with this temporary representation.
 
 ## Goals
 
@@ -38,7 +38,7 @@ This lesson is long because it does a lot of work, so if seems like more than yo
 
 ### Nouns and verbs
 
-The act of reading an article can be described by two things: 1) what you want to do (read, which is a verb) and 2) what you want to do it to (a specific article, which is a noun). The URL that will open the reading view can put either of those items first, and it can format each of them as either a path step or a query-string. That is, your choices for how to format the URL that will launch the reading view of an article include:
+The act of reading an article can be described by two things: 1) what you want to do (*read*, which is a verb) and 2) what you want to do it to (*a specific article*, which is a noun). The URL that will open the reading view can put either of those items first, and it can format each of them as either a path step or a query-string. That is, your choices for how to format the URL that will launch the reading view of an article include:
 
 <!-- Backslash to prevent automatic link creation, since these aren’t real links -->
 
@@ -47,25 +47,25 @@ The act of reading an article can be described by two things: 1) what you want t
 1. http\://path-to-app/GH-19CUK-18380120-P?action=read
 1. http\://path-to-app/GH-19CUK-18380120-P/read
 
-Because you control how your *controller.xql* file rewrites your URLs, all of these URLs could be used to point to the same location, which means that the choice of how to represent the URL does not affect the accessibility of your data or the organization of your database hierarchy. So how should you decide which one to use? Each of these approaches has its own advantages and disadvantages, and we’ve decided to use the first (verb-first) version for this project, so that the path will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. This means that later in this lesson we’ll write a *modules/read.xql* module (with accompanying *views/read-to-html.xql* view resource) and configure it to use the query-string `id` parameter to identify the XML resource to format and return for reading. Before we do that, though, we’ll modify the view of the titles list (*views/titles-to-html.xql*) so that clicking on a title will navigate to the appropriate reading URL.
+Because you determine how the *controller.xql* file will rewrite your URLs, all of the examples above could be used to point to the same location, which means that the choice of how to represent the URL does not affect the accessibility of your data or the organization of your database hierarchy. So how should you decide which one to use? Each of these approaches has its own advantages and disadvantages, and we’ve decided to use the first (verb-first) version for this project, so that the path will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. This means that later in this lesson we’ll write a *modules/read.xql* module (with accompanying *views/read-to-html.xql* view resource) and configure it to use the query-string `id` parameter to identify the XML resource to format and return for reading. Before we do that, though, we’ll modify the view of the titles list (*views/titles-to-html.xql*) so that clicking on a title will navigate to the appropriate reading URL.
 
 ### Linking from list of titles to reading views
 
-Each of the source XML files includes a unique `@xml:id` attribute on the root element. For example, “A ghost caught” begins:
+Each of the source XML files includes a unique `@xml:id` attribute on the root element. For example, “A Ghost Caught” begins:
 
 ```xml
 <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="GH-GNCCO-18581204">
 ```
 
-`@xml:id` values must begin with a letter and can contain only letters, digits, and three punctuation characters: hyphen, underscore, and dot. Because we plan to use the `@xml:id` on the root `<TEI>` element to identify a unique article in the corpus, these values must be unique, but otherwise we can use any values we want that conform to the restrictions on character makeup. The strategy we adopted for this project is that the identifier has three parts, separated by hyphens:
+`@xml:id` values must begin with a letter and can contain only letters, digits, and three punctuation characters: hyphen, underscore, and dot. Because we plan to use the `@xml:id` on the root `<TEI>` element to identify a single article in the corpus, these values must be unique, but otherwise we can use any values we want that conform to the restrictions on character makeup. The strategy we adopted for this project is that the identifier has three main parts, separated by hyphens:
 
 1. All identifiers begin with “GH” (for “ghost hoax”).
-1. The second part represents the collection where the article was found. In the example above, “GNCCO” stands for “Gale nineteenth-century collections online”, located at [https://www.gale.com/primary-sources/nineteenth-century-collections-online](https://www.gale.com/primary-sources/nineteenth-century-collections-online).
-1. The third part is usually an eight-digit date in ISO 8601 format, where the first four digits are the year, the next two are the month, and the last two  are the day of the month. (ISO is commercial and their published standards documents are expensive, but good basic summaries are freely available at, e.g., the [Wikipedia ISO 8601 page](https://en.wikipedia.org/wiki/ISO_8601).) 
+1. The second part represents the collection where we found the article. In the example above, “GNCCO” stands for “Gale nineteenth-century collections online”, located at [https://www.gale.com/primary-sources/nineteenth-century-collections-online](https://www.gale.com/primary-sources/nineteenth-century-collections-online).
+1. The third part is usually an eight-digit date in ISO 8601 format, where the first four digits are the year, the next two are the month, and the last two  are the day of the month. (ISO is commercial and their published standards documents are expensive, but good basic summaries are freely available, in this case at the [Wikipedia ISO 8601 page](https://en.wikipedia.org/wiki/ISO_8601).) 
 
-The date portion is intended to represent the date of publication, but because it is possible for two articles with the same publication date to appear in the same resource, we added a fourth field (a single upper-case letter) after a hyphen where needed. For example, the corpus contains values “GH-19CUK-18380120-G” and “GH-19CUK-18380120-P”. The choice of letter is ultimately arbitrary, as long as no two articles wind up with the same identifiers. We noticed a few inconsistencies in our identifiers, and in Real Life we would have edited them to make our use of the system more convenient, which would make it easier to debug any incorrect identifiers. In this case, though, because the inconsistencies do not impinge on the functionality, we did not prioritize correcting them.
+The date portion is intended to represent the date of publication, but because it is possible for two articles with the same publication date to appear in the same resource, we added a fourth field (a single upper-case letter) after a hyphen where needed. For example, the corpus contains values “GH-19CUK-18380120-G” and “GH-19CUK-18380120-P”. The choice of letter is ultimately arbitrary, as long as no two articles wind up with the same identifiers. We noticed a few inconsistencies in our identifiers, and in Real Life we would have edited them to resolve any discrepancies, since a truly consistent system is easier for humans to understand, and therefore helpful should we need to debug any incorrect identifiers. In this case, though, because the inconsistencies do not impinge on the functionality, we did not prioritize correcting them.
 
-The model is the same for Stage 13 as it was for Stage 12 because you are using the same portions of the data sources, but instead of rendering the identifier as a separate HTML `<li>`, as you did in Stage 12, in Stage 13 you’ll create an HTML link (an `<a>` element) with a link target URL that says “run *read.xql*, passing the identifier as the value of the `id` property”. The new view output of the list of titles now has entries like:
+The model is the same for Stage 13 as it was for Stage 12 because you are using the same portions of the data sources, but instead of rendering the identifier as a separate HTML `<li>`, as you did in Stage 12, in Stage 13 you’ll create an HTML link (an `<a>` element) with a link target URL (an `@href` attribute on the `<a>` element) that says “run *read.xql* on the document with an `@xml:id` attribute that matches the value of the `id` property in the URL query string”. The new view output of the list of titles now has entries like:
 
 ```html
 <ul>
@@ -77,7 +77,7 @@ The model is the same for Stage 13 as it was for Stage 12 because you are using 
 <ul>
 ```
 
-and the relevant part of *views/titles-to-html.xql* now looks like:
+which matches the verb-first template we discuss above. The relevant part of *views/titles-to-html.xql* now looks like:
 
 ```xquery
 <html:section>{
@@ -101,7 +101,7 @@ for $item in $data//m:article
 }</html:section>
 ```
 
-Note that we now prepend the string “?id=” to the retrieved identifier and then construct a URL in the link by prepending “read” to that augmented identifier. The character sequence `||` is the [concatenation operator](https://www.w3.org/TR/xpath-31/#id-string-concat-expr); it has the same meaning as using the `concat()` function, but in this context we find `||` easier to read. The curly braces have their usual XQuery function, which means so the value of the `@href` attributes is formed by concatenating the literal string `"read"` with the value of the `$title` variable.
+Note that we now prepend the string “?id=” to the retrieved identifier and then construct a URL in the link by prepending “read” to that augmented identifier. The character sequence `||` is the [concatenation operator](https://www.w3.org/TR/xpath-31/#id-string-concat-expr); it has the same meaning as using the `concat()` function, but in this context we find `||` easier to read. The curly braces have their usual XQuery function, which means that the value of the `@href` attributes is formed by concatenating the literal string `"read"` with the value of the `$title` variable.
 
 If you rebuild your app and reload, your list of article titles should look something like the following excerpt:
 
@@ -133,9 +133,9 @@ The links from the list of titles point to reading views of the documents, but t
 
 <img width="947" alt="Screenshot 2023-12-06 at 2 08 24 PM" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/6233052/a2ac7415-7dcd-49f6-a837-96816a891a8f">
 
-Writing a transformation from source XML to model and then to view requires first knowing what the view should look like, which is why we present it first in this lesson. In Real Life we would [wireframe](https://en.wikipedia.org/wiki/Website_wireframe) the output first, so that we could make design decisions before writing the code. The plans that led to the output above include the following:
+Writing transformations from source XML to model and then to view requires first knowing what the view should look like, which is why we present it first in this lesson. In Real Life we would [wireframe](https://en.wikipedia.org/wiki/Website_wireframe) the output first, so that we could make design decisions before writing the code. The plans that led to the output above include the following:
 
-* The header (project title, menu of links to major views) and footer (license information) are boilerplate that appears on all pages, and are supplied by *views/wrapper.xql*.
+* The header (project title, menu of links to major views) and footer (license information) are boilerplate that appears on all pages, and is supplied by *views/wrapper.xql*.
 * The portion below the header and above the horizontal rule is the text of the article. It opens with the title and a bit of metadata (publication venue, date, word count), followed by the full text of the body, with enhancements described below.
 * Mousing over the “ⓘ” after the title provides information about how to use the page. We opted for this type of interface because instructions are primarily for new users, and for experienced users who don’t need them they would squander valuable screen real estate. The mouse-over interface offers a compromise: it makes the instructions available at all times for new users, but in an economical and unobtrusive way.
 * The XML source files tag references by type, and mousing over the text snippets inside green rectangles shows the reference type. This article has two “ghost” references and one “rapping” reference.
