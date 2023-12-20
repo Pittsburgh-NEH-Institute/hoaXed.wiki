@@ -172,7 +172,7 @@ declare variable $data as document-node() := request:get-data();
 
 With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial we want to work with, we need to add a few extra elements to our `<head>` element, we need a `<div>` with an ID value `map`, and we need a `<script>` element in our HTML which will contain all of the JS and our geodata. The geodata is going to be in JSON format. After we make the necessary additions to the head and CSS, we want to focus on that geodata. Almost everything else will be copied into the view module from the tutorial.
 
-We recommend getting the map to load from the view using the sample data first, then try to render it with project data after that. It can be challenging to troubleshoot with your data if you aren’t sure why the map won’t render from the start. We're going to “fast forward” the troubleshooting to get the sample data map to load, but we recommend going step-by-step through the Mapbox tutorial before you resume this part of the stage.
+We recommend getting the map to load from the view using the sample data first, then try to render it with project data after that. It can be challenging to troubleshoot with your data if you aren’t sure why the map won’t render from the start. We’re going to “fast forward” the troubleshooting to get the sample data map to load, but we recommend going step-by-step through the Mapbox tutorial before you resume this part of the stage.
 
 To make the implementation of this more manageable, we declare variables to contain the first part of the Javascript, the data we want to map, and the ending part of the Javascript. Then, inside the HTML section we will render to the user, we can concatenate those variables together to create a single script. Below is the full script we use to render the sample data in full.
 
@@ -246,7 +246,47 @@ for (const feature of geojson.features) {
 
 </html:section>
 ```
+In order to get the edition data into JSON, we will store the data in maps and arrays and transform it to JSON using a function. XQuery maps are a data structure of key-value pairs. A value is the data you are storing, and the key is its name. Arrays are similar to sequences, but allow for more nested information. You should read the *XQuery for Humanists* section on maps and arrays to get a better sense of how to use them, starting on page 139. Here's an example from the authors of *XQuery for Humanists* that on which we will be modeling our next steps.
 
+<script src="https://gist.github.com/CliffordAnderson/c174928e43e7d4ab9115a4dadd68c74e.js"></script>
+
+
+
+
+```
+declare variable $map as element(fn:map) := <fn:map>
+    <fn:string
+        key='type'>FeatureCollection</fn:string>
+    <fn:array
+        key='features'>
+        {
+            for $place in $data/descendant::m:geo-places/m:place
+            return
+                <fn:map>
+                    <fn:string
+                        key='type'>Feature</fn:string>
+                    <fn:map
+                        key='geometry'>
+                        <fn:string
+                            key='type'>Point</fn:string>
+                        <fn:array
+                            key='coordinates'>
+                            <fn:number>-122.414</fn:number>
+                            <fn:number>37.776</fn:number>             
+                        </fn:array>
+                    </fn:map>
+                    <fn:map
+                        key='properties'>
+                      <fn:string
+                            key='name'>San Francisco</fn:string>
+                      <fn:string
+                            key="appears">Appears in title</fn:string>
+                    </fn:map>
+                </fn:map>
+        }
+    </fn:array>
+</fn:map>; 
+```
 
 
 
