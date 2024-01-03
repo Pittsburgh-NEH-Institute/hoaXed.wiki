@@ -354,7 +354,9 @@ The code that creates the model has several parts to it, and the way we develope
 
 ### Creating the view
 
-In [Stage 8](../08-people-places-mvp) you learned about using the XQuery `typeswitch` operator to transform a model into a view recursively, that is, by transforming the children of each element, and the children of those children, etc., until every node in the model had been transformed into a corresponding node in the HTML namespace in the view. You’ll use that same strategy to create the view here, except that some of the content you’ll be transforming will be in the model namespace and other content will be in the original TEI namespace. We discuss the XQuery that creates the view immediately below the code. The XQuery in this case is long because it needs to handle every type of element that might occur in the original TEI XML, but the logic is the same as with the shorter earlier example: match a node, handle it with a local function, and then process its children. You can develop the XQuery that outputs the view one element at a time, testing after each one to verify that it is creating the result you want:
+In [Stage 8](../08-people-places-mvp) you learned about using the XQuery `typeswitch` operator to transform a model into a view recursively, that is, by transforming the children of each element, and the children of those children, etc., until every node in the model had been transformed into a corresponding node in the HTML namespace in the view. You’ll use that same strategy to create the view here, except that some of the content you’ll be transforming will be in the model namespace and other content will be in the original TEI namespace. 
+
+The XQuery in this case is long because it needs to handle every type of element that might occur in the original TEI XML, but the logic is the same as with the shorter earlier example: match a node, handle it with a local function, and then process its children. You can develop the XQuery that outputs the view one element at a time, testing after each one to verify that it is creating the result you want. Be sure, though, to include the `default return local:passthru($node)` statement and the `local:passthru()` function definition from the beginning, since that will handle any node types for which you haven’t yet created specific rules. The default behavior throws away any markup and processes the children, which ensures that your transformation will touch every node in the tree, which means that you can write specific handlers for the individual node types in whatever order you’d like.
 
 ```xquery
 xquery version "3.1";
@@ -656,6 +658,53 @@ declare function local:gm($node as element(m:gm)) as element(html:td) {
 
 local:dispatch($data)
 ```
+
+How do you know what types of nodes you might need to process? The element types for the auxiliary information are easy because there aren’t many of them and you create them explicitly in the model, but how about the element types in the TEI source documents? Here is one strategy that we’ve found helpful during this type of development:
+
+You can run the following XQuery (in eXide or in VS Code) over your corpus of articles to obtain a list of all element types that occur in the corpus:
+
+```xquery
+xquery version "3.1";
+declare variable $corpus as document-node()+ := collection("/db/apps/hoaXed/data/hoax_xml");
+declare variable $element_types as xs:string+ := $corpus/descendant::* ! name() => distinct-values();
+for $e in $element_types
+order by $e ! lower-case(.)
+return $e
+```
+
+You can use this list to construct your `case` statements and your `local:` functions, or you can let XQuery do some of that for you. Specifically, you can enrich code above, which just creates a list of element names, by letting XQuery create skeletal local functions for each TEI element type, with default (pass-through) behavior, and then edit the functions one by one as you develop your working code:
+
+```xquery
+xquery version "3.1";
+declare variable $corpus as document-node()+ := collection("/db/apps/hoaXed/data/hoax_xml");
+declare variable $element_types as xs:string+ := $corpus/descendant::* ! name() => distinct-values();
+for $e in $element_types
+order by $e ! lower-case(.)
+return 
+``[declare function local:`{$e}`($node as element(tei:`{$e}`)) as element(html:`{$e}`) {
+    <html:`{$e}`>{local:passthru($node)}</html:`{$e}`>
+};]``
+```
+
+The FLWOR above uses an XQuery *string constructor* to specify the return value as a string, interpolating the name of each element type found in the TEI corpus. You’ll find a short description of string constructors in the [documentation for the BaseX XML database](https://docs.basex.org/wiki/XQuery_3.1#String_Constructor), and a more complete discussion in the [XQuery 3.1 spec](https://www.w3.org/TR/xquery-31/#id-string-constructors). As an example, the output of the XQuery above for the TEI `<ab>` element is:
+
+```xquery
+declare function local:ab($node as element(tei:ab)) as element(html:ab) {
+    <html:ab>{local:passthru($node)}</html:ab>
+};
+```
+
+This reroutes the element type to the `local:passthru()` function, which reads:
+
+```xquery
+declare function local:passthru($node as node()) as item()* {
+    for $child in $node/node() return local:dispatch($child)
+};
+```
+
+This function throws away the markup on the `$node` supplied to it and processes all of its children. With nothing but default handling, all of the TEI elements should emerge as plain text, with all of the markup discarded. You can then intervene to modify the individual functions one by one, in any order, to produce the HTML markup you want in the output.
+
+### Controlling the appearance and behavior of the view
 
 __
 
