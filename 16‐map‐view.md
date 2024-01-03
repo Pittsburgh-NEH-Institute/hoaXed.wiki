@@ -171,7 +171,7 @@ declare variable $exist:controller as xs:string := request:get-parameter("exist:
 declare variable $data as document-node() := request:get-data();
 ```
 
-With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial we want to work with, we need to add a few extra elements to our `<head>` element, we need a `<div>` with an ID value `map`, and we need a `<script>` element in our HTML which will contain all of the JS and our geodata. The geodata is going to be in JSON format. After we make the necessary additions to the head and CSS, we want to focus on that geodata. Almost everything else will be copied into the view module from the tutorial.
+With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial we want to work with, we need to add a few extra elements to our `<head>` element, we need a `<div>` with an ID value `map`, and we need a `<script>` element in our HTML which will contain all of the JS and our geodata. The geodata is going to be in JSON format. After we make the necessary additions to the head and CSS, we want to focus on that geodata. Almost everything else will be copied into the view module from the tutorial. Remember that you edit the `<head>` element in the *html-template.xql* file, rather than in the specific view module itself. You can see the example from this stage [in this file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/html-template.xql)
 
 We recommend getting the map to load from the view using the sample data first, then try to render it with project data after that. It can be challenging to troubleshoot with your data if you aren’t sure why the map won’t render from the start. We’re going to “fast forward” the troubleshooting to get the sample data map to load, but we recommend going step-by-step through the Mapbox tutorial before you resume this part of the stage.
 
@@ -247,7 +247,7 @@ for (const feature of geojson.features) {
 
 </html:section>
 ```
-In order to get the edition data into JSON, we will store the data in maps and arrays and transform it to JSON using a function. XQuery maps are a data structure of key-value pairs. A value is the data you are storing, and the key is its name. Arrays are similar to sequences, but allow for more nested information. You should read the *XQuery for Humanists* section on maps and arrays to get a better sense of how to use them, starting on page 139. Here's an example from the authors of *XQuery for Humanists* that on which we will be modeling our next steps.
+In order to get the edition data into JSON, we will store the data in maps and arrays and transform it to JSON using a function. XQuery maps are a data structure of key-value pairs. A value is the data you are storing, and the key is its name. Arrays are similar to sequences, but allow for more nested information. You should read the *XQuery for Humanists* section on maps and arrays to get a better sense of how to use them, starting on page 139. Here's an example from the authors of *XQuery for Humanists* on which we will be modeling our next steps.
 
 ```xquery
 let $doc :=
@@ -275,7 +275,7 @@ When we evaluate this simple example in eXide, our Text Output results look like
 {"workshops":[{"XQuery":[{"leader":"Cliff","institution":"Vanderbilt University"},{"leader":"Joe","institution":"Department of State"}]}]}
 ```
 
-The `xml-to-json()` function will be the simplest method for transforming our structured data into a flat JSON object. Below, you can find the variable we will eventually use to fill in all of the data, but for now it just creates a spot for every place in the data, but with the same sample data as before. 
+Once we create the maps using the XML elements, the `xml-to-json()` function will be the simplest method for transforming our structured data into a flat JSON object. Below, you can find the variable we will eventually use to fill in all of the data, but for now it just creates a spot for every place in the data, but with the same sample data as before. 
 
 ```xquery
 declare variable $map as element(fn:map) := <fn:map>
@@ -367,6 +367,25 @@ declare variable $map as element(fn:map) := <fn:map>
     </fn:array>
 </fn:map>;
 ```
+
+We can change the map view focus closer to where our points are clustering by updating the `$js-front` variable as below:
+
+```xquery
+declare variable $js-front as xs:string := "mapboxgl.accessToken = 'pk.eyJ1IjoiZ2FiaWtlYW5lIiwiYSI6ImNqdWlzYWwxcTFlMjg0ZnBnM21kem9xZm4ifQ.CQ5LDwZO32ryoGVb-QQwCg';
+const map = new mapboxgl.Map({
+  container: 'map',
+  style: 'mapbox://styles/mapbox/light-v10',
+  center: [-0.131719, 51.501029],
+  zoom: 12
+});
+
+";
+```
+With this shift, you should be able to see a more centralized view of the places mentioned in the corpus, clustering around London and the surrounding areas when you reload the page. In this case, we just selected a center point that worked, but one could calculate the point if the map needed to be even more dynamic.
+
+If you have not followed along to build this, take a closer look at the [final view file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/maps-to-html.xql) for a full picture
+
+
 
 
 
