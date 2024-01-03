@@ -66,7 +66,7 @@ Next, we set up our output element and return the place names in *places.xml* so
 
 For each entry in the `tei:place` elements, let `$place-name` be a string of the `tei:placeName` element or elements, and return that string inside an element called `<m:name>`.
 
-Now we only want the placess that have been geocoded, so we can use the `where` operator to filter.
+Now we only want the places that have been geocoded, so we can use the `where` operator to filter.
 
 ```xquery
 <m:geo-places>
@@ -107,14 +107,15 @@ Now that we have filtered for only the places which have a `<tei:geo>` element, 
 </m:geo-places>
 ```
 
-When we run this, you might notice that the output isn’t what you may have expected. In this case, we are filtering all of the articles which contain a place name and returning them, but we aren’t filtering for the specific place we want to return. To do this, we should try to match the `xml:id` of the gazetteer entry to the the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
+When we run this, you might notice that the output isn’t what you may have expected. In this case, we are filtering all of the articles which contain a place name and returning them, but we aren’t filtering for the specific place we want to return. To do this, we should try to match the `xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
 
 ![placesxml](https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279)
 
 Those unique IDs will allow us to match the article to the place name using another predicate. Let's change the `let` statement to include the new secondary predicate.
 
 ```xquery
-let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName[substring-after(@ref, '#') eq $entry/@xml:id]]
+let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName
+                                                   [substring-after(@ref, '#') eq $entry/@xml:id]]
 ```
 
 Now instead of returning every article which contains a place name, this should only return the articles which contain the specified place name. Finally, we want to add the latitude and longitude to the model so we can use it to make a map later on. This information is stored in the index, so we can use a predicate and `ft:query()` to make it available to use. We want the predicate to be on the variable that contains the full path, so we return back to the place name `for` loop declaration to add it.
