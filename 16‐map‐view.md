@@ -10,8 +10,10 @@ Mapping, and data visualization more generally, is a great tool for communicatin
 
 ## Goals
 
-- create a new page in our web app to display a map
-- use the Mapbox GL JS Javascript [custom marker tutorial](https://docs.mapbox.com/help/tutorials/custom-markers-gl-js/)
+- evaluate third-party visualization tools
+- use and adapt third-party documentation
+- use and adapt third-party code, even in coding languages you don’t write
+- create a new page in our web app to display a map using the Mapbox GL JS Javascript [custom marker tutorial](https://docs.mapbox.com/help/tutorials/custom-markers-gl-js/)
 
 To integrate a Javascript library into an HTML page, we need a very small amount of Javascript knowledge we can get from looking things up on line as we go along. More important than Javascript knowledge, we need to know how to troubleshoot effectively, read error messages, and edit code incrementally. If you plan to code along with this stage in the tutorial, we recommend reading through the Mapbox tutorial in full first. You might also want to spend some time poking around in their documentation to become more familiar with the tool. We selected Mapbox because of their extensive public documentation and relatively low barriers to use. To create your own Mapbox maps, you will need to generate your own public API keys and hold an account with them. For the number of API calls our project generates, the service has historically been free. Tool selection when it comes to external service providers is an important aspect of project lifecycle planning, so consider carefully which resources may be best for you. If a static map will be an effective visualization tool for your data and research goals, a static map is a good way to proceed! Javascript library mapping is just one of the many options for spatial visualizations.
 
@@ -383,9 +385,22 @@ const map = new mapboxgl.Map({
 ```
 With this shift, you should be able to see a more centralized view of the places mentioned in the corpus, clustering around London and the surrounding areas when you reload the page. In this case, we just selected a center point that worked, but one could calculate the point if the map needed to be even more dynamic.
 
-If you have not followed along to build this, take a closer look at the [final view file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/maps-to-html.xql) for a full picture
+If you have not followed along to build this, take a closer look at the [final view file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/maps-to-html.xql) for a full picture.
 
+## Review
 
+With any data visualization, we convey some information and obscure other information. In this map, we are obscuring the article publications and dates, but privileging their titles and their relationship to physical places as a tool for discovery and association. In the search view, we do the opposite: we obscure any information related to place and reveal information related to the title, publication, and dates.
+
+This section covered a few new technical topics in a drive-by way. We learned enough information about them to be useful to this project, but we did not become experts on them. Put another way: we learned enough to evaluate the tools against our project goals, then we learned enough to implement those tools. If this project required longer term maintenance, part of our evaluation would include that longer term sustainability question as well.
+
+Here is a short list of those drive-by topics: 
+
+- Javascript and JS libraries
+- external APIs
+- GeoJSON
+- maps and arrays
+
+We considered a number of different options for creating a map that was interactive and could aid users in discovering spatialized connections among articles in the corpus. In the end, Mapbox won out because of its relatively small learning curve and low cost, while still maintaining its dynamic and interactive features. The lesson of this stage is not “how to use Mapbox in an eXist-db application,” but rather "how to approach tool selection and development” even when you’re less familiar with the technical skills required.
 
 
 
