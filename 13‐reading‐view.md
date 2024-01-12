@@ -710,7 +710,19 @@ declare function local:passthru($node as node()) as item()* {
 
 The first function (`local:ab()`) transforms the TEI `<ab>` element into an HTML `<ab>` element (which is incorrect; HTML does not have an element with the name `<ab>`) and the passthru function then processes all of its children. With nothing but default handling, all of the TEI elements should emerge as HTML elements, although mostly with incorrect names because the XQuery that creates this skeletal code doesn’t know how you want to represent a TEI `<ab>` element in HTML. You can then intervene to modify the individual functions one by one, in any order, to produce the HTML markup you want in the output.
 
-### Controlling the appearance and behavior of the view
+### Controlling the appearance of the view with CSS
+
+The app uses a single *resources/css/hoax.css* stylesheet to style all pages. The principal advantage of combining all CSS rules in a single stylesheet is that the many of the rules are used on multiple pages, and because the browser caches CSS files, once it has downloaded *hoax.css* it can apply it to any page on the site without having to download it again.
+
+The CSS rules that are most important to the reading view are those that apply to the entire site, those that style the reading output, and those that style the instructions that appear when the user hovers over the “ⓘ” with the mouse:
+
+# djb: Resume here
+
+#### Styles for the entire site
+
+#### Styles for the reading view
+
+#### Styles for hover information
 
 __
 
