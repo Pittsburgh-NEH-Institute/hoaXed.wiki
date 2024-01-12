@@ -32,7 +32,7 @@ This isn’t the way you want the list of titles to look in the finished site, a
 
 Your goal in this Step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*, as well as some new functions (in *modules/functions.xqm*) and fields (in *collection.xconf*) that will be used to construct the reading view. So that your users can get to the reading views, though, you’ll first add links in the Titles page that will let the user click on a title in order to navigate to a reading view of the associated article.
 
-This lesson is long because it does a lot of work, so if seems like more than you want to absorb in a single sitting, feel free to follow the hierarchy and read it in stages.
+This lesson is long because it does a lot of work, so if it seems like more than you want to absorb in a single sitting, feel free to follow the hierarchy and read it in stages.
 
 ## Adding links to the Titles page
 
