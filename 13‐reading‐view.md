@@ -145,7 +145,7 @@ Writing transformations from source XML to model and then to view requires first
 
 ### Creating the model
 
-The model is going to collect and return two types of information. First, it will return the full original TEI document in the TEI namespace, which will be transformed into the portion above the horizontal rule in the sample output above. Second, it will collect metadata in the model namespace that you’ll eventually format as an enhancement to the reading view, that is, into the portion below the horizontal rule. The enhancement portion of the model for “A Ghost Caught” looks like the following:
+The model is going to collect and return two types of information. First, it will return the full original TEI document in the TEI namespace, which the view code will then transform into the portion above the horizontal rule in the sample output above. Second, it will collect metadata in the model namespace that you’ll eventually format as an enhancement to the reading view, that is, into the portion below the horizontal rule. The enhancement portion of the model for “A Ghost Caught” looks like the following:
 
 ```xml
 <m:aux>
@@ -175,7 +175,7 @@ The model is going to collect and return two types of information. First, it wil
 </m:aux>
 ```
 
-In most of the site we use three namespaces for three distinct purposes: the source data is in the TEI namespace, the model is in the model namespace, and the view is in the HTML namespace. Returning the full story in the TEI namespace as part of the model blurs that distinction because the model winds up with some of its content in the model namespace and some in the TEI namespace. We nonetheless find that compromise useful here because the reading view renders almost all of the TEI `<text>` and parts of the `<teiHeader>`, and we decided that transforming that wholesale, in a non-selective way, into the model namespace only to transform it again into the view in the HTML namespace would complicate the code without adding any meaningful value. More generally, the model typically selects and rearranges information from the source documents, but in this case the eventual reading text is a transformation of the entire source, without selection or rearrangement. The absence of selection and rearrangement is what justifies our insertion of the source data, in unmodified form and in the original TEI namespace, into the model we are creating.
+The information above is in the model namespace, which is consistent with our practice in most of the site, where the source data is in the TEI namespace, the model is in the model namespace, and the view is in the HTML namespace. Returning the full story in the TEI namespace as part of the model blurs that distinction because the model winds up with some of its content in the model namespace and some in the TEI namespace. We nonetheless find that compromise useful here because the reading view renders almost all of the TEI `<text>` and parts of the `<teiHeader>`, and we decided that transforming that wholesale, in a non-selective way, into the model namespace only to transform it again into the view in the HTML namespace would complicate the code without adding any meaningful value. More generally, the model typically selects and rearranges information from the source documents, but in this case the eventual reading text is a transformation of the entire source, without selection or rearrangement. The absence of selection and rearrangement is what justifies our insertion of the source data, in unmodified form and in the original TEI namespace, into the model we are creating.
 
 Our complete *modules/read.xql*, which we discuss in detail below, looks as follows:
 
@@ -285,7 +285,7 @@ declare variable $exist:controller as xs:string := request:get-parameter("exist:
 declare variable $path-to-data as xs:string := $exist:root || $exist:controller || '/data/hoax_xml//';
 ```
 
-The `request:get-parameter()` function lets you specify a default in case the value isn’t available, and you use the standard installation locations as the default values. This makes it possible to access the model directly with a URL like http\://localhost:8080/exist/apps/hoaXed/modules/read.xql, where the trailing `".xql"` tells the controller not to rewrite the URL, that is, not to pass it through the code that creates the view. Because that type of URL bypasses the controller, the controller variables are not accessible to the XQuery above, so you specify default values so that the XQuery will nonetheless find the correct resources.  Being able to return the model output before it is transformed into the view (which requires bypassing the controller, since that would automatically pipe the model into the XQuery that creates the view) can be useful for debugging purposes, since it lets you isolate the code that creates the model from the code that creates the view when you need to find the location of a coding error.
+The second parameter to the `request:get-parameter()` function specifies a default in case the actual first parameter value isn’t available, and you use the standard installation locations as the default values. This makes it possible to access the model directly with a URL like http\://localhost:8080/exist/apps/hoaXed/modules/read.xql, where the trailing `".xql"` tells the controller not to rewrite the URL, that is, not to pass it through the code that creates the view. Because that type of URL bypasses the controller, the controller variables are not accessible to the XQuery above, and you specify default values so that the XQuery will nonetheless find the correct resources.  Being able to return the model output before it is transformed into the view (which requires bypassing the controller, since that would automatically pipe the model into the XQuery that creates the view) can be useful for debugging purposes, since it lets you isolate the code that creates the model from the code that creates the view when you need to find the location of a coding error.
 
 #### Retrieve query parameters
 
@@ -301,7 +301,7 @@ The body of the XQuery begins by retrieving the full `<TEI>` element from the ar
 
 #### Fields used in the reading view
 
-We discussed the `formatted-title` field in detail earlier. The `formatted-date` field transforms an ISO date, so that, for example, it transforms an ISO value of `1858-12-04` in the XML to the human-friendly “December 4, 1858”. It chains together (pipelines) two XPath library functions to do that: [`xs:date()`](https://www.w3.org/TR/xpath-functions-31/#constructor-functions-for-xsd-types), which causes an ISO date expressed as a string, as it is in the XML, to be recognized as the `xs:date` datatype, and [`format-date()`](https://www.w3.org/TR/xpath-functions-31/#func-format-date), which performs the formatting. The code that creates the field, which is part of *collection.xconf*, is:
+We discussed the `formatted-title` field in detail earlier. The `formatted-date` field transforms an ISO date, so that, for example, it transforms an ISO value of `1858-12-04` in the XML into the human-friendly “December 4, 1858”. It chains together (pipelines) two XPath library functions to do that: [`xs:date()`](https://www.w3.org/TR/xpath-functions-31/#constructor-functions-for-xsd-types), which causes an ISO date expressed as a string, as it is in the XML, to be recognized as the `xs:date` datatype, and [`format-date()`](https://www.w3.org/TR/xpath-functions-31/#func-format-date), which performs the formatting. The code that creates the field, which is part of *collection.xconf*, is:
 
 ```xml
 <field name="formatted-date" 
@@ -340,23 +340,27 @@ If an article is found and retrieved, the results of the XQuery are wrapped in a
 
 > Creates an in-memory copy of the passed node set, using the specified serialization options. By default, full-text match terms will be tagged with &lt;exist:match&gt; and XIncludes will be expanded.
 
-Had we specified a query term, it would have been tagged for subsequent highlighting or other processing, but because the value of `$term` is empty at this point, no such tagging happens. Because we also don’t specify any serialization options, the end result is that the TEI document is copied exactly as is. 
+Had we specified a query term, it would have been tagged for subsequent highlighting or other processing, but because the value of `$term` is empty at this point, no such tagging happens. Because we also don’t specify any serialization options, the end result is that the TEI document is copied exactly as stored in the database. 
 
 #### Auxiliary information
 
-The remainder of the model contains auxiliary information, derived from the article in combination with the gazetteer (if any places are mentioned, as is the case with this article) and prosopography (if any persons are mentioned, which does not happen in this article). You use `ft:field()` to retrieve field information and XQuery FLWOR expressions to collect and prepare ghost references, places, and persons. If you haven’t used the XQuery `group by` instruction before you may want to read Joe Wicentowski’s [explanation of how `group by` affects the value of variables](https://gist.github.com/joewiz/e9d83632a6a056976e5b5fff7c49d6d4), since the behavior sometimes surprises new users. We’ve left a `TODO` comment in the processing of place references; this is a note to ourselves about a possible improvement that we might want to introduce. Because there are no person references in this document the model will wind up with an empty `<m:people>` element.
+The remainder of the model contains auxiliary information, derived from the article in combination with the gazetteer (if any places are mentioned, as is the case with this article) and prosopography (if any persons are mentioned, which does not happen in this article). You use `ft:field()` to retrieve field information and XQuery FLWOR expressions to collect and prepare ghost references, places, and persons. If you haven’t used the XQuery `group by` instruction before you may want to read Joe Wicentowski’s [explanation of how `group by` affects the value of variables](https://gist.github.com/joewiz/e9d83632a6a056976e5b5fff7c49d6d4), since the behavior sometimes surprises new users. We’ve left a `TODO` comment in the processing of place references; this is a note to ourselves about a possible improvement that we might want to introduce into the code should we continue the development. 
 
-With the model now in place, it’s time to focus on *views/read-to-html.xql*, which will transform the model (in the model namespace) into the view (in the HTML namespace). We’ll add styling and behaviors with CSS and JavaScript later, but the first step in creating the view is transforming the model into HTML.
+Because there are no person references in this document, the model will wind up with an empty `<m:people>` element. We could, alternatively, have instructed the model XQuery to create the `<m:people>` element only if there were persons in the article, that is, only if it would not have been empty, and to omit it entirely if there were no persons to report. There is ultimately no informational difference between an empty `<m:people>` element and omitting that element entirely if it would be empty, but whatever the choice, the view code would need to anticipate and accommodate it.
+
+With the model now in place, it’s time to focus on *views/read-to-html.xql*, which will transform the model (in the model namespace) into the view (in the HTML namespace). We’ll add styling with CSS later, but the first step in creating the view is transforming the model into HTML.
 
 #### Concluding comments about creating the model
 
-The code that creates the model has several parts to it, and the way we developed it was to add one piece of functionality at a time. For example, you can begin with housekeeping tasks (namespaces, imports) and then verify that you’re able to retrieve a document by its `@xmld:id` value. You can then add the code that creates the auxiliary portion of the model, one part at a time, until you are satisfied with the behavior. Once that is working properly you can add the code that ingests the original TEI. Finally, you can wrap that functionality in the `if / then / else` code that returns a useful message if a missing or invalid `id` parameter means that the code if no corresponding XML is found.
+The code that creates the model has several parts to it, and the way we developed it was to add one piece of functionality at a time. For example, you can begin with housekeeping tasks (namespaces, imports) and then verify that you’re able to retrieve a document by its `@xmld:id` value. You can then add the code that creates the auxiliary portion of the model, one part at a time, until you are satisfied with the behavior. Once that is working properly you can add the code that ingests and returns the original TEI XML. Finally, you can wrap that functionality in the `if / then / else` code that returns a useful message if a missing or invalid `id` parameter means that no corresponding XML could be found.
 
 ### Creating the view
 
 In [Stage 8](../08-people-places-mvp) you learned about using the XQuery `typeswitch` operator to transform a model into a view recursively, that is, by transforming the children of each element, and the children of those children, etc., until every node in the model had been transformed into a corresponding node in the HTML namespace in the view. You’ll use that same strategy to create the view here, except that some of the content you’ll be transforming will be in the model namespace and other content will be in the original TEI namespace. 
 
-The XQuery in this case is long because it needs to handle every type of element that might occur in the original TEI XML, but the logic is the same as with the shorter earlier example: match a node, handle it with a local function, and then process its children. You can develop the XQuery that outputs the view one element at a time, testing after each one to verify that it is creating the result you want. Be sure, though, to include the `default return local:passthru($node)` statement and the `local:passthru()` function definition from the beginning, since that will handle any node types for which you haven’t yet created specific rules. The default behavior throws away any markup and processes the children, which ensures that your transformation will touch every node in the tree, which means that you can write specific handlers for the individual node types in whatever order you’d like.
+#### XQuery to create the view
+
+The XQuery in this case is long because it needs to handle every type of element that might occur in the original TEI XML, but the logic is the same as with the shorter earlier example: match a node, handle it with a local function, and then process its children. We developed the XQuery that outputs the view one element at a time, testing after each one to verify that it is creating the result you want. Be sure, though, to include the `default return local:passthru($node)` statement and the `local:passthru()` function definition from the beginning, since that will handle any node types for which you haven’t yet created specific rules. The default behavior throws away any markup and processes the children, which ensures that your transformation will touch every node in the tree, which means that you can write specific handlers for the individual node types in whatever order you’d like.
 
 ```xquery
 xquery version "3.1";
@@ -659,6 +663,8 @@ declare function local:gm($node as element(m:gm)) as element(html:td) {
 local:dispatch($data)
 ```
 
+#### Letting eXist-db help write your view code
+
 How do you know what types of nodes you might need to process? The element types for the auxiliary information are easy because there aren’t many of them and you create them explicitly in the model, but how about the element types in the TEI source documents? Here is one strategy that we’ve found helpful during this type of development:
 
 You can run the following XQuery (in eXide or in VS Code) over your corpus of articles to obtain a list of all element types that occur in the corpus:
@@ -672,7 +678,7 @@ order by $e ! lower-case(.)
 return $e
 ```
 
-You can use this list to construct your `case` statements and your `local:` functions, or you can let XQuery do some of that for you. Specifically, you can enrich code above, which just creates a list of element names, by letting XQuery create skeletal local functions for each TEI element type, with default (pass-through) behavior, and then edit the functions one by one as you develop your working code:
+The element types returned are: `ab`, `bibl`, `body`, `cit`, `closer`, `date`, `div`, `editorialDecl`, `emph`, `encodingDesc`, `fileDesc`, `head`, `interp`, `l`, `lb`, `lg`, `name`, `normalization`, `note`, `opener`, `p`, `pb`, `persName`, `placeName`, `projectDesc`, `publicationStmt`, `publisher`, `q`, `quotation`, `quote`, `ref`, `resp`, `respStmt`, `rs`, `said`, `salute`, `seriesStmt`, `sic`, `signed`, `soCalled`, `sourceDesc`, `TEI`, `teiHeader`, `text`, `title`, `titleStmt`. You can use this list to construct your `case` statements and your `local:` functions, but XQuery can go beyond just creating the list of element types by also writing skeletal local functions for each TEI element type, with default (pass-through) behavior, and you can then edit the functions one by one as you develop your working code:
 
 ```xquery
 xquery version "3.1";
@@ -702,7 +708,7 @@ declare function local:passthru($node as node()) as item()* {
 };
 ```
 
-This function throws away the markup on the `$node` supplied to it and processes all of its children. With nothing but default handling, all of the TEI elements should emerge as plain text, with all of the markup discarded. You can then intervene to modify the individual functions one by one, in any order, to produce the HTML markup you want in the output.
+The first function (`local:ab()`) transforms the TEI `<ab>` element into an HTML `<ab>` element (which is incorrect; HTML does not have an element with the name `<ab>`) and the passthru function then processes all of its children. With nothing but default handling, all of the TEI elements should emerge as HTML elements, although mostly with incorrect names because the XQuery that creates this skeletal code doesn’t know how you want to represent a TEI `<ab>` element in HTML. You can then intervene to modify the individual functions one by one, in any order, to produce the HTML markup you want in the output.
 
 ### Controlling the appearance and behavior of the view
 
