@@ -1,6 +1,6 @@
 ## Recap
 
-In Stage 12 you wrote wrote *modules/titles.xql*, which creates the model information for your list of article titles with related bibliographic information (e.g., publication, date, etc.). Your sample model output looked like:
+In Stage 12 you wrote *modules/titles.xql*, which creates the model information for your list of article titles with related bibliographic information (e.g., publication, date, etc.). Your sample model output looked like:
 
 ```xml
 <m:article>
