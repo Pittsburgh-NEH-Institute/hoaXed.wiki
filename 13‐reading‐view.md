@@ -718,14 +718,15 @@ The styles for the reading view set up the page to use CSS [Flexbox](https://css
 
 #### Styles for hover information
 
-The information “tooltip” appears on *hover* (that is, *mouseover*). The CSS rule for `.info > .tooltip` configures the layout and styling of the tooltip and sets its visibility to `hidden`. A rule for `.info:hover > .tooltip` changes the visibility from `hidden` to `visible`, and it also changes the [opacity](https://developer.mozilla.org/en-US/docs/Web/CSS/opacity) from `0` (completely transparent, and therefore invisible) to `1` (completely opaque. We use a CSS [animation](), configured in the rule for `.info > .tooltip`, to fade in the change in opacity. The transition is slight, so that it has the effect of making the appearance less abrupt, and therefore more graceful, without making the user wait excessively for the information to appear.
+The information “tooltip” appears on *hover* (that is, *mouseover*). The CSS rule for `.info > .tooltip` configures the layout and styling of the tooltip and sets its visibility to `hidden`. A rule for `.info:hover > .tooltip` changes the visibility from `hidden` to `visible`, and it also changes the [opacity](https://developer.mozilla.org/en-US/docs/Web/CSS/opacity) from `0` (completely transparent, and therefore invisible) to `1` (completely opaque. We use a CSS [animation](https://developer.mozilla.org/en-US/docs/Web/CSS/animation), configured in the rule for `.info > .tooltip`, to fade in the change in opacity. The transition is slight, so that it has the effect of making the appearance less abrupt, and therefore more graceful, without making the user wait excessively for the information to appear.
 
 ## Summary
 
-This lesson added function in two places: it created working links from a list of article titles to reading views of the articles and it created those reading views themselves. New or enhanced concepts include:
+This lesson added functionality in two places: it created working links from a list of article titles to reading views of the articles and it created those reading views themselves. New or enhanced concepts include:
 
 1. Using information from the articles (titles, `@xml:id` values) to create a list of titles with live links to reading views of the individual articles.
 1. Retrieving a query parameter (in this case the `id` value that’s part of the link to the reading view) and using it inside XQuery to select the desired XML source file.
-1. Extracting metadata from auxiliary files (in this case *data/aux_xml/places.xml* and inserting it into the model.
-1. Using XQuery to create skeletal functions that help you develop the `typeswitch` code that performs the transformation to HTML.
+1. Extracting metadata from auxiliary files (in this case *data/aux_xml/places.xml*) and inserting it into the model.
 1. Creating a reading view of each article by transforming the full article body from TEI to HTML and augmenting it with metadata.
+1. Using XQuery to create skeletal functions that help you develop the `typeswitch` code that performs the transformation to HTML.
+
