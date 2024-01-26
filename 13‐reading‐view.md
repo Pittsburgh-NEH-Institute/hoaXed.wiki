@@ -30,7 +30,7 @@ This isn’t the way you want the list of titles to look in the finished site, a
 
 ## Goals
 
-Your goal in this Step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*, as well as some new functions (in *modules/functions.xqm*) and fields (in *collection.xconf*) that will be used to construct the reading view. So that your users can get to the reading views, though, you’ll first add links in the Titles page that will let the user click on a title in order to navigate to and open a reading view of the associated article.
+Your goal in this step is to create a formatted reading view of each article, which means you’ll create new files for *modules/read.xql* and *views/read-to-html.xql*, as well as some new functions (in *modules/functions.xqm*) and fields (in *collection.xconf*) that will be used to construct the reading view. So that your users can get to the reading views, you’ll first add links in the Titles page that will let the user click on a title in order to navigate to and open a reading view of the associated article.
 
 This lesson is long because it does a lot of work, so if it seems like more than you want to absorb in a single sitting, feel free to follow the hierarchy and read it in stages.
 
@@ -40,7 +40,7 @@ This lesson is long because it does a lot of work, so if it seems like more than
 
 The act of reading an article can be described by two things: 1) what you want to do (*read*, which is a verb) and 2) what you want to do it to (*a specific article*, which is a noun). The URL that will open the reading view can put either of those items first, and it can format each of them as either a path step or a query-string. That is, your choices for how to format the URL that will launch the reading view of an article include:
 
-<!-- Backslash to prevent automatic link creation, since these aren’t real links -->
+<!-- Backslash to prevent automatic link creation, since these aren’t real links -->    
 
 1. http\://path-to-app/read?id=GH-19CUK-18380120-P
 1. http\://path-to-app/read/GH-19CUK-18380120-P
@@ -261,6 +261,7 @@ We’ve divided the XQuery into sections and labeled each with a comment. Those 
 
 You’ll use two functions from that library, `hoax:get-place-info()` and `hoax:get-person-info()`, when you create the model later in this XQuery. As a reminder, the syntax for importing a function library specifies the mapping from namespace prefix to namespace and also provides a *location hint* with the filename of the library module.
 
+(Gabi resume here)
 #### Declare the usual namespaces
 
 The `output` namespace is used to communicate to eXist-db how to serialize the output, and in this case you ask for XML (because the output of this XQuery will serve as the XML input into the XQuery that creates the view). You tell the serializer not to pretty-print the output because it isn’t intended to be read directly by a human (which is where pretty-printing is useful) and pretty-printing can sometimes introduce unwanted whitespace behavior.
