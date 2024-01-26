@@ -1,6 +1,6 @@
 ## Recap
 
-In Stage 12 you wrote wrote *modules/titles.xql*, which creates the model information for the list of article titles with related bibliographic information (e.g., publication, date, etc.). Your sample model output looked like:
+In Stage 12 you wrote wrote *modules/titles.xql*, which creates the model information for your list of article titles with related bibliographic information (e.g., publication, date, etc.). Your sample model output looked like:
 
 ```xml
 <m:article>
@@ -49,7 +49,7 @@ The act of reading an article can be described by two things: 1) what you want t
 
 Because you are in control of how the *controller.xql* file will rewrite your URLs, all of the examples above could be used to point to the same location, which means that the choice of how to represent the URL does not affect the accessibility of your data or the organization of your database hierarchy. So how, then, should you decide which one to use? Each of these approaches has its own advantages and disadvantages, and we’ve decided to use the first (verb-first) version for this project, so that the path will point to the module (*read*) and the URL will end in a query string (the part after the question mark) that specifies an `id` property with a value that is unique to the article you want to read. This means that later in this lesson we’ll write a *modules/read.xql* model resource (with accompanying *views/read-to-html.xql* view resource) and configure it to use the query-string `id` parameter to identify the XML resource to format and return for reading. Before we do that, though, we’ll modify the view of the titles list (*views/titles-to-html.xql*) so that clicking on a title will navigate to the appropriate reading URL.
 
-### Linking from list of titles to reading views
+### Linking from a list of titles to reading views
 
 Each of the source XML files includes a unique `@xml:id` attribute on the root element. For example, “A Ghost Caught” begins:
 
@@ -263,7 +263,7 @@ You’ll use two functions from that library, `hoax:get-place-info()` and `hoax:
 
 #### Declare the usual namespaces
 
-The `output` namespace is used to communicate to eXist-db how to serialize the output, and in this case you ask for XML (because the output of this XQuery will serve as the XML input into the XQuery that creates the view). You tell the serializer not to pretty-print the output because it isn’t intended to be read directly by a human (which is where pretty-printing is useful) and pretty-printing can sometimes introduce whitespace errors.
+The `output` namespace is used to communicate to eXist-db how to serialize the output, and in this case you ask for XML (because the output of this XQuery will serve as the XML input into the XQuery that creates the view). You tell the serializer not to pretty-print the output because it isn’t intended to be read directly by a human (which is where pretty-printing is useful) and pretty-printing can sometimes introduce unwanted whitespace behavior.
 
 #### Retrieve the controller parameters from the controller
 
@@ -285,7 +285,7 @@ declare variable $exist:controller as xs:string := request:get-parameter("exist:
 declare variable $path-to-data as xs:string := $exist:root || $exist:controller || '/data/hoax_xml//';
 ```
 
-The second parameter to the `request:get-parameter()` function specifies a default in case the actual first parameter value isn’t available, and you use the standard installation locations as the default values. This makes it possible to access the model directly with a URL like http\://localhost:8080/exist/apps/hoaXed/modules/read.xql, where the trailing `".xql"` tells the controller not to rewrite the URL, that is, not to pass it through the code that creates the view. Because that type of URL bypasses the controller, the controller variables are not accessible to the XQuery above, and you specify default values so that the XQuery will nonetheless find the correct resources.  Being able to return the model output before it is transformed into the view (which requires bypassing the controller, since that would automatically pipe the model into the XQuery that creates the view) can be useful for debugging purposes, since it lets you isolate the code that creates the model from the code that creates the view when you need to find the location of a coding error.
+The second parameter to the `request:get-parameter()` function specifies a default in case the actual first parameter value isn’t available, and you use the standard installation locations as the default values. This makes it possible to access the model directly with a URL like http\://localhost:8080/exist/apps/hoaXed/modules/read.xql, where the trailing `".xql"` tells the controller not to rewrite the URL, that is, not to pass it through the code that creates the view. Because that type of URL bypasses the controller, the controller variables are not accessible to the XQuery above, and you specify default values so that the XQuery will nonetheless find the correct resources. Being able to return the model output before it is transformed into the view requires bypassing the controller, since going through the controller would automatically pipe the model into the XQuery that creates the view. Viewing the model output before it gets to the view can be useful for debugging purposes, since it lets you isolate the code that creates the model from the code that creates the view when you need to find the location of a coding error.
 
 #### Retrieve query parameters
 
@@ -297,7 +297,7 @@ As discussed above, the text of the reading view will be followed by tables of p
 
 #### Transformation body
 
-The body of the XQuery begins by retrieving the full `<TEI>` element from the article (if present) and binding it to the variable name `$article`. The `ft:query()` function in the predicate says to filter the results (the dot, as the first argument, means to apply the predicate to anything on the specified path) to keep only values that contain the `$term` as part of the content. You’ll use the `$term` parameter to control searching later, but because it is empty in this case, it performs no filtering. The second argument must nonetheless be there (as the default empty sequence) to help `ft:query()` recognize that the following map is the third argument to the function. That third argument is where a query can specify information about fields to retrieve, and this query asks for the `word-count`, `formatted-publisher`, and `formatted-date` fields. When you need to use the values you’ll specify them with `ft:field()`, but `ft:field()` works only with fields that were part of the original `ft:query()` that retrieved content from the database.
+The body of the XQuery begins by retrieving the full `<TEI>` element from the article (if present) and binding it to the variable name `$article`. The `ft:query()` function in the predicate says to filter the results (the dot, as the first argument, means to apply the predicate to anything on the specified path) to keep only values that contain the `$term` as part of the content. You’ll use the `$term` parameter to control searching later, but because it is empty in this case, it performs no filtering. The second argument must nonetheless be there (as the default empty sequence) to help `ft:query()` recognize that the following map is the third argument to the function. That third argument is where a query can specify information about fields to retrieve, and this query asks for the `word-count`, `formatted-publisher`, and `formatted-date` fields. When you need to use the values you’ll specify them with `ft:field()`, but `ft:field()` works only with fields that were part of the original `ft:query()` that retrieved content from the database. For more information about using fields in queries see the [Querying fields](https://exist-db.org/exist/apps/doc/lucene.xml#query-fields) section of the official eXist-db documentation.
 
 #### Fields used in the reading view
 
@@ -352,7 +352,7 @@ With the model now in place, it’s time to focus on *views/read-to-html.xql*, w
 
 #### Concluding comments about creating the model
 
-The code that creates the model has several parts to it, and the way we developed it was to add one piece of functionality at a time. For example, you can begin with housekeeping tasks (namespaces, imports) and then verify that you’re able to retrieve a document by its `@xmld:id` value. You can then add the code that creates the auxiliary portion of the model, one part at a time, until you are satisfied with the behavior. Once that is working properly you can add the code that ingests and returns the original TEI XML. Finally, you can wrap that functionality in the `if / then / else` code that returns a useful message if a missing or invalid `id` parameter means that no corresponding XML could be found.
+The code that creates the model has several parts to it, and the way we developed it was to add one piece of functionality at a time. For example, you can begin with housekeeping tasks (namespaces, imports) and then verify that you’re able to retrieve a document by its `@xmld:id` value. You can then add the code that creates the auxiliary portion of the model, one part at a time, until you are satisfied with the behavior. Once that is working properly you can add the code that ingests and returns the original TEI XML. Finally, you can wrap that functionality in the `if / then / else` code that returns a useful message if a missing or invalid `id` parameter means that no corresponding XML source document could be found.
 
 ### Creating the view
 
@@ -435,6 +435,10 @@ declare function local:dispatch($node as node()) as item()* {
             case element (m:link) return ()
         case element(exist:match) return local:match($node)
         default return local:passthru($node)
+};
+
+declare function local:passthru($node as node()) as item()* {
+    for $child in $node/node() return local:dispatch($child)
 };
 
 (: ==========
@@ -523,10 +527,6 @@ declare function local:rs($node as element(tei:rs)) as element(html:span) {
 
 declare function local:match($node as element(exist:match)) as element(html:mark) {
     <html:mark>{for $child in $node/node() return local:dispatch($child)}</html:mark>
-};
-
-declare function local:passthru($node as node()) as item()* {
-    for $child in $node/node() return local:dispatch($child)
 };
 
 (: =====
@@ -700,44 +700,32 @@ declare function local:ab($node as element(tei:ab)) as element(html:ab) {
 };
 ```
 
-This reroutes the element type to the `local:passthru()` function, which reads:
-
-```xquery
-declare function local:passthru($node as node()) as item()* {
-    for $child in $node/node() return local:dispatch($child)
-};
-```
-
-The first function (`local:ab()`) transforms the TEI `<ab>` element into an HTML `<ab>` element (which is incorrect; HTML does not have an element with the name `<ab>`) and the passthru function then processes all of its children. With nothing but default handling, all of the TEI elements should emerge as HTML elements, although mostly with incorrect names because the XQuery that creates this skeletal code doesn’t know how you want to represent a TEI `<ab>` element in HTML. You can then intervene to modify the individual functions one by one, in any order, to produce the HTML markup you want in the output.
+The `local:ab()` function transforms the TEI `<ab>` element into an HTML `<ab>` element (which is incorrect; HTML does not have an element with the name `<ab>`) and the passthru function then processes all of its children. With nothing but default handling, all of the TEI elements should emerge as HTML elements, although mostly with incorrect names because the XQuery that creates this skeletal code doesn’t know how you want to represent a TEI `<ab>` element in HTML. You can then intervene to modify the individual functions one by one, in any order, to produce the HTML markup you want in the output.
 
 ### Controlling the appearance of the view with CSS
 
 The app uses a single *resources/css/hoax.css* stylesheet to style all pages. The principal advantage of combining all CSS rules in a single stylesheet is that the many of the rules are used on multiple pages, and because the browser caches CSS files, once it has downloaded *hoax.css* it can apply it to any page on the site without having to download it again.
 
-The CSS rules that are most important to the reading view are those that apply to the entire site, those that style the reading output, and those that style the instructions that appear when the user hovers over the “ⓘ” with the mouse:
-
-# djb: Resume here
+The CSS rules that are most important to the reading view fall into three groups: 1) those that apply to the entire site, 2) those that style the reading output, and 3) those that style the instructions that appear when the user hovers over the “ⓘ” with the mouse. We don’t reproduce the full CSS here, but you’ll find the commented *hoax.css* resource in your repo at *resources/css/hoax.css*.
 
 #### Styles for the entire site
 
+The CSS rules for the entire site include styling for such HTML elements as `<q>` (quotes), `<hr>` (horizontal rule), `<a>` (links), and tables (`<table>`, `<tr>`, `<th>`, `<td>`). It also sets *custom properties* (that is, variables) for colors used elsewhere in the stylesheet. You can read about the CSS for quotes at the Mozilla Development Network [Quotes page](https://developer.mozilla.org/en-US/docs/Web/CSS/quotes).
+
 #### Styles for the reading view
+
+The styles for the reading view set up the page to use CSS [Flexbox](https://css-tricks.com/snippets/css/a-guide-to-flexbox/) to manage the general layout. Other settings configure the size, positioning, and decoration of the elements that make up this portion of the page.
 
 #### Styles for hover information
 
-__
+The information “tooltip” appears on *hover* (that is, *mouseover*). The CSS rule for `.info > .tooltip` configures the layout and styling of the tooltip and sets its visibility to `hidden`. A rule for `.info:hover > .tooltip` changes the visibility from `hidden` to `visible`, and it also changes the [opacity](https://developer.mozilla.org/en-US/docs/Web/CSS/opacity) from `0` (completely transparent, and therefore invisible) to `1` (completely opaque. We use a CSS [animation](), configured in the rule for `.info > .tooltip`, to fade in the change in opacity. The transition is slight, so that it has the effect of making the appearance less abrupt, and therefore more graceful, without making the user wait excessively for the information to appear.
 
+## Summary
 
-Tmp:
+This lesson added function in two places: it created working links from a list of article titles to reading views of the articles and it created those reading views themselves. New or enhanced concepts include:
 
-This should be a mostly fast forward tutorial, with some instruction when it comes to typeswitch. Since this is the first time we use it, we want to go into some depth, and then they can practice using it more on their own.
-
-First: build the base model, enhance the fields by writing functions and defining/documenting those fields in collection.xconf. We should review development strategy and emphasize that we focus on one feature at a time, but don't go into detail with every field.
-
-Next: build the view using typeswitch. reference XQuery for Humanists and talk about using XSLT.
-
-Last: Add CSS and JS enhancements. Then, add links to the titles page using the view.
-
-Topics to review: development strategies, fields
-
-Topics to introduce: UX/UI (cursory) and typeswitch (in some depth)
-
+1. Using information from the articles (titles, `@xml:id` values) to create a list of titles with live links to reading views of the individual articles.
+1. Retrieving a query parameter (in this case the `id` value that’s part of the link to the reading view) and using it inside XQuery to select the desired XML source file.
+1. Extracting metadata from auxiliary files (in this case *data/aux_xml/places.xml* and inserting it into the model.
+1. Using XQuery to create skeletal functions that help you develop the `typeswitch` code that performs the transformation to HTML.
+1. Creating a reading view of each article by transforming the full article body from TEI to HTML and augmenting it with metadata.
