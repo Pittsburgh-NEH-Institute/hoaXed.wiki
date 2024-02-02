@@ -261,7 +261,6 @@ We’ve divided the XQuery into sections and labeled each with a comment. Those 
 
 You’ll use two functions from that library, `hoax:get-place-info()` and `hoax:get-person-info()`, when you create the model later in this XQuery. As a reminder, the syntax for importing a function library specifies the mapping from namespace prefix to namespace and also provides a *location hint* with the filename of the library module.
 
-(Gabi resume here)
 #### Declare the usual namespaces
 
 The `output` namespace is used to communicate to eXist-db how to serialize the output, and in this case you ask for XML (because the output of this XQuery will serve as the XML input into the XQuery that creates the view). You tell the serializer not to pretty-print the output because it isn’t intended to be read directly by a human (which is where pretty-printing is useful) and pretty-printing can sometimes introduce unwanted whitespace behavior.
