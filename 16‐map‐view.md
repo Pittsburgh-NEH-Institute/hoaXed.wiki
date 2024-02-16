@@ -1,35 +1,45 @@
-[wip]
-## Data visualization, mapping
+## Data visualization and mapping
 
-This section covers the full implementation of a web-based Javascript map, created dynamically using the data in the corpus. This visualization is intended to serve as a discovery tool for articles, to convey the distribution of the corpus in London and the surrounding area, and to demonstrate how external APIs and libraries can be implemented in an eXist-db application.
+This section discusses the implementation of a web-based JavaScript map that is created dynamically by using the data in the corpus. In Real Life this type of visualization might serve as a discovery tool for articles and to communicate the distribution of the corpus in London and the surrounding area. We used it in our Institute to demonstrate how external APIs and libraries can be implemented in an eXist-db application.
 
-Mapping, and data visualization more generally, is a great tool for communicating research outcomes as part of a digital edition, but in many cases the complexity and consideration required to make a useful and interesting map requires a great deal of technical intervention. The map in this tutorial is very much a minimum viable product, as it does not allow a user to access those articles they might discover. It also uses a contemporary street map layer rather than a historical street map. The underlying data comes from a hand-curated gazetteer, created by cross-referencing historical, geo-referenced maps, contemporary maps, and primary texts like gazetteers and street name lists. The map obscures that some of this research is creative and inferential in an effort to simply convey points relative to other points in the grid. All of this is to say: be cautious about how you visualize your research data and outcomes, especially when that data includes geographic or spatial information!
+### Reasons to map
+
+Mapping, and data visualization more generally, is a great tool for communicating research outcomes as part of a digital edition. Visualizations excel at compressing large amounts of information into a small space, and in many cases the complexity and consideration required to make a useful and interesting map requires a great deal of technical intervention.
+
+### What our map does and does not accomplish
+
+The map in this tutorial is very much a minimum viable product, as it does not allow a user to access the article it finds. In Real Life we might have made the article identifiers (the ghost faces in the image below) clickable links that load reading views of the articles. The map below also uses a contemporary street map layer rather than a historical street map. The underlying data comes from our hand-curated gazetteer, created by cross-referencing historical maps, geo-referenced maps, contemporary maps, and primary texts like gazetteers and street name lists. Our map leaves unexplained the ways in which some of our research is creative and inferential so that we can foreground the relationships among points in the grid, but in Real Life it would be important to document those details. All of this is to say: be cautious about how you visualize (and document) your research data and outcomes, especially when that data includes geographic or spatial information!
+
+### More reasons to be careful about mapping
+
+Should your project incorporate a mapping visualization? A primary consideration for us would be whether the visualization supports the research goals of the project. In the case of ghost hoaxes, part of the story we want to tell might involve how misinformation was spread geographically, as reflected in the local press, and the geographic distribution of published reports might help us explore that question. At the same time, projects sometimes incorporate mapping visualizations that do not enhance the research utility, and that are ultimately only decorative. Effective decoration can help attract people to the site who will then engage with the content and research results, but if our time or other resources were limited, a decision about whether to prioritize mapping would take into consideration the extent to which it supported our research aims.
+
+One other consideration is that the small sample of articles in this project was chosen somewhat arbitrarily, which means that the distribution on the map is the distribution of our data set, that is, of the articles we happened to include. It is not the distribution of the phenomenon, that is, of ghost-hoax reports in nineteenth-century England. The non-representative selectivity of the data pertains to the project as a whole, to be sure, but the risk of miscommunication may be greater with a map than with text because maps, like visualizations in general, achieve their communicative density by excluding much of the data in order to highlight the rest (in this case, in order to highlight location). Reading views of a small number of articles might be understood as illustrative of the information that circulated about ghosts at the time without necessarily being statistically representative of the geographic distribution of those stories. A map, though, can easily be misunderstood as saying “stories were present in these locations”, and therefore implying that they were less present elsewhere, when what it really says is that “our sample is not geographically representative, and our stories are from these locations”.
 
 <img width="1223" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/d11822c9-1661-4ab5-8dd2-d0bc92a0a264">
 
-
 ## Goals
 
-- evaluate third-party visualization tools
-- use and adapt third-party documentation
-- use and adapt third-party code, even in coding languages you don’t write
-- create a new page in our web app to display a map using the Mapbox GL JS Javascript [custom marker tutorial](https://docs.mapbox.com/help/tutorials/custom-markers-gl-js/)
+- Evaluate third-party visualization tools
+- Use and adapt third-party documentation
+- Use and adapt third-party code, even in coding languages you don’t write ourselves
+- Create a new page in our web app to display a map using the Mapbox GL JS JavaScript [custom marker tutorial](https://docs.mapbox.com/help/tutorials/custom-markers-gl-js/)
 
-To integrate a Javascript library into an HTML page, we need a very small amount of Javascript knowledge we can get from looking things up on line as we go along. More important than Javascript knowledge, we need to know how to troubleshoot effectively, read error messages, and edit code incrementally. If you plan to code along with this stage in the tutorial, we recommend reading through the Mapbox tutorial in full first. You might also want to spend some time poking around in their documentation to become more familiar with the tool. We selected Mapbox because of their extensive public documentation and relatively low barriers to use. To create your own Mapbox maps, you will need to generate your own public API keys and hold an account with them. For the number of API calls our project generates, the service has historically been free. Tool selection when it comes to external service providers is an important aspect of project lifecycle planning, so consider carefully which resources may be best for you. If a static map will be an effective visualization tool for your data and research goals, a static map is a good way to proceed! Javascript library mapping is just one of the many options for spatial visualizations.
+To integrate a JavaScript library into an HTML page the amount of JavaScript knowledge we need is small enough that we can look things up on line as we go along. More important than JavaScript knowledge is that we need to know how to troubleshoot effectively, read error messages, and edit code incrementally. If you plan to code along with this stage in the tutorial, we recommend reading through the Mapbox tutorial in full first. You might also want to spend some time poking around in their documentation to become more familiar with the tool. We selected Mapbox because of their extensive public documentation and relatively low barriers to use. To create your own Mapbox maps, you will need to generate your own public API keys and create an account with them. For the number of API calls our project generates, the service has historically been free. Tool selection when it comes to external service providers is an important aspect of project lifecycle planning, so consider carefully which resources may be best for you. If a static map will be an effective visualization tool for your data and research goals, a static map is a good way to proceed! JavaScript library mapping is just one of many options for spatial visualization.
 
 ## Drafting the pipeline
 
-At this stage in the project, we have a well-established pipeline for processing data. To create any new feature, we start by creating the model in *modules* to extract only the information we want to use or display to the user. Next, we create a script in the *views* directory which takes the model as its input, and creates an HTML section as its output. In some cases, this requires us to add to our *resources* directory too, to add CSS or images specific to this new page.
+At this stage in the project we have a well established pipeline for processing data. To create a new feature the conforms to our general pipeline architecture we begin by writing XQuery in *modules* that will create the model by extracting only the information we want to use or display to the user. Next, we create a script in the *views* directory which takes the model as its input and creates an HTML section as its output. In some cases, this requires us to add information to our *resources* directory, such as CSS or images that are specific to our new page.
 
-To make a map, we will repeat this pipeline, completing most of the development in the view phase. We need to convert the data to a new format, GeoJSON, in order to use it with the Javascript library. [GeoJSON](https://geojson.org/) is just a standardized way of encoding geographic information. To do this, we will use a function called [`xml-to-json()`](https://www.saxonica.com/html/documentation12/functions/fn/xml-to-json.html).
+Creating the map above follows these pipeline steps. The model in this case is place names and geographic coordinates, which is relative simple, and most of our work will happen during the view phase. In our views so far we had to transform the model (in the model namespace) to HTML. In this case we need to transform the model to a combination of HTML and a new format, [GeoJSON](https://geojson.org/), that can interact with the Mapbox API. GeoJSON is a standardized way of encoding geographic information, and to transform our geographic details from our model namespace (which is XML) to GeoGSON we will use an XPath function called [`xml-to-json()`](https://www.saxonica.com/html/documentation12/functions/fn/xml-to-json.html).
 
 ## Create the model
 
-From the data, we need to get a list of places, their latitude and longitude coordinates, and the titles and IDs of any articles in which that place is referenced. This will provide all the data required to create individual points on the map with some embedded information that aids discoverability for users.
+The information we need to include in the model is a list of places, their latitude and longitude coordinates, and the titles and identifiers (`@xml:id` attributes on the root `<TEI>` element) of any articles in which that place is referenced. This will provide all the data required to create individual points on the map with some embedded information that aids discoverability for users.
 
 We start, as we always do, by copying in namespace and data path variables from a previous file.
 
-```
+```xquery
 (: =====
 Declare namespaces
 ===== :)
@@ -53,41 +63,38 @@ declare variable $path-to-data as xs:string :=
 declare variable $articles as element(tei:TEI)+ := collection($path-to-data || '/hoax_xml')/tei:TEI;
 ```
 
-Next, we set up our output element and return the place names in *places.xml* so we have them available. Not every place name in the gazetteer will appear in the final output, but think of this step as a way to make sure all the data we need will be available.
+Next, we set up our output element and return the place names in *places.xml* so we have them available. Not every place name in the gazetteer will appear in the final output, so the code block below is not the complete expression that we use, but it’s a way to start with all places, and we’ll add a step to filter them shortly:
 
 ```xquery
-<m:geo-places>
-{
+<m:geo-places>{
   for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place 
     let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
     return
-         <m:name>{$place-name}</m:name>
- }
-</m:geo-places>
+       <m:name>{$place-name}</m:name>
+}</m:geo-places>
 ```
 
-For each entry in the `tei:place` elements, let `$place-name` be a string of the `tei:placeName` element or elements, and return that string inside an element called `<m:name>`.
+What this XQuery FLWOR expression says is: for each entry in the `<place>` elements in our auxiliary gazetteer file we set the variable `$place-name` to represent a string that combines all of the `<placeName>` elements associated with that `<place>`, and we return that string inside an element in our model namespace called `<m:name>`.
 
-Now we only want the places that have been geocoded, so we can use the `where` operator to filter.
+We want our eventual map to include only the places that have been geocoded (that is, for which we have supplied latitude and longitude values), so we can enhance the FLWOR expression above with a `where` clause that filters the list of places accordingly:
 
 ```xquery
-<m:geo-places>
-{
+<m:geo-places>{
   for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place 
     let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
     let $geo :=$entry/tei:location/tei:geo
     where exists($geo)
     return
          <m:name>{$place-name}</m:name>
- }
-</m:geo-places>
+}</m:geo-places>
 ```
 
-Now that we have filtered for only the places which have a `<tei:geo>` element, we can add in data from the articles where those places are referenced. We will do this with a predicate, which will help us filter which articles contain place names. Then, we will return those article IDs and titles as elements.
+# DJB RESUME HERE
+
+Now that we have filtered for only the places which have a `<tei:geo>` element the next step is to find the articles where those places are referenced. For each of those places we want to retrieve the `@xml:id` and a string version of the title. The XQuery below is incomplete because it finds all articles for each placename, regardless of whether that placename happens to appear in that article. We’ll fix that shortly, but for now:
 
 ```xquery
-<m:geo-places>
-{
+<m:geo-places>{
   for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place 
     let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
     let $geo :=$entry/tei:location/tei:geo
@@ -105,11 +112,10 @@ Now that we have filtered for only the places which have a `<tei:geo>` element, 
                 return <m:article>{$article/@xml:id, $article/descendant::tei:titleStmt/tei:title ! string(.)}</m:article>}
         </m:articles> 
       </m:place>
- }
-</m:geo-places>
+}</m:geo-places>
 ```
 
-When we run this, you might notice that the output isn’t what you may have expected. In this case, we are filtering all of the articles which contain a place name and returning them, but we aren’t filtering for the specific place we want to return. To do this, we should try to match the `xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
+When you run this, you’ll notice that the output isn’t what you may have expected. In this case, we are filtering all of the articles which contain a place name and returning them, but we aren’t filtering for the specific place we want to return. To do this, we should try to match the `xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
 
 ![placesxml](https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279)
 
