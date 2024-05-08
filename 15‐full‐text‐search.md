@@ -1,3 +1,22 @@
+## Recap
+
+In the previous sections, you created a reading interface for the articles, first by adding links from the title page to our reading views, then by adding ancillary information to the model using fields and our base XML-annotated articles, then by transforming that model into an HTML view page and XML view page. In this section, we‘ll replace the titles list page entirely with a new discovery mechanism, full-text search.
+
+## Goals
+
+Search functionality represents a major aspect of many editions which aggregate multiple sources. Textual discovery may be a primary goal of your edition, in which case you will want to think about which elements you plan to expose for discovery, sorting, and filtering relatively early in your process. If these elements are not available in your data, it is better to discover this early in the process, rather than working with a proxy for the feature you need when you reach the implementation phase.
+
+Our search interface privileges the following features. By doing this, we make choices which foreclose other kinds of discovery; as you will see in the tutorial, some of the features we chose even complicate one another.
+
+### Search features
+- full-text indexed search
+- publishers
+
+Full-text searching enables content-based exploration, so a user is able to discover hoax stories associated with their own interests. For example, users who wish to see ghost hoaxes with police involvement can search terms like “police” or “law”. Full-text search with lucene will also enable highlighting for users who click into and read an article, surfacing their search terms for easier discovery. Publishers are the field we choose to sort by because they can indicate other information as well: proximity to the city, class appeal, frequency, and relative article density within the collection. Users can see upfront that the collection heavily favors *The Times*, and can select for (or exclude) the Times from their results if desired.
+
+This search interface does not include the date-by-decades and month-year facets we created for the original Hoax application, as we wanted to keep the development process for this interface more limited and manageable. Date elements can be expressed in many ways in search. More than likely, you have used library search interfaces which provide several options for date ranges. In our case, we grouped by decade to show relative density and allow users to explore within a decade, when stories were likely to be related to one another. In another edition, more traditional ranges may be more appropriate to narrow search, rather than expand discovery.
+
+
 ## Search overview
 
 The interface for the _hoaXed_ project supports a combination of searching by full text (e.g., “find all articles that contain the word ‘police’”) and searching by property value (e.g., “find all articles published in _The Times_”). These types of searches can be combined. Searching by full-text or by property value is fast _regardless of the size of the collection_ because eXist-db builds quick-access lookup index files as part of the installation process. The developer controls the index files (that is, the types of searches to be supported) with configuration options in the eXist-db _collection.xconf_ index file.
