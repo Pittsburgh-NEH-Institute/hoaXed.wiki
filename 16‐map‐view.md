@@ -44,7 +44,7 @@ Creating the map in the example above above follows these pipeline steps. The mo
 
 The information we need to include in the model is a list of places, their latitude and longitude coordinates, and the titles and identifiers (`@xml:id` attributes on the root `<TEI>` element) of any articles in which that place is referenced. This will provide all the data required to create individual points on the map with some embedded information that aids discoverability for users.
 
-We start, as we always do, by copying in namespace and data path variables from a previous file.
+We start, as we always do, by copying in namespace and data path variables from a previous file:
 
 ```xquery
 (: =====
@@ -96,9 +96,7 @@ We want our eventual map to include only the places that have been geocoded (tha
 }</m:geo-places>
 ```
 
-# DJB RESUME HERE
-
-Now that we have filtered for only the places which have a `<tei:geo>` element the next step is to find the articles where those places are referenced. For each of those places we want to retrieve the `@xml:id` and a string version of the title. The XQuery below is incomplete because it finds all articles for each placename, regardless of whether that placename happens to appear in that article. We’ll fix that shortly, but for now:
+Now that we have filtered for only the places that have a `<tei:geo>` element, the next step is to find the articles where those places are referenced, and for each of those articles we want to retrieve the `@xml:id` and a string version of the title. The XQuery below is incomplete because it finds all articles for all `<placeName>` elements, regardless of whether the particular `<placeName>` happens to appear in the article. We’ll fix that shortly, but for now:
 
 ```xquery
 <m:geo-places>{
@@ -122,9 +120,11 @@ Now that we have filtered for only the places which have a `<tei:geo>` element t
 }</m:geo-places>
 ```
 
-When you run this, you’ll notice that the output isn’t what you may have expected. In this case, we are filtering all of the articles which contain a place name and returning them, but we aren’t filtering for the specific place we want to return. To do this, we should try to match the `xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
+The code so far returns an identical list of all articles that mention places for all places. What we want instead is for each place name to produce a list not of all articles that mention any places, but only of articles that mention the single, specific place we care about at the moment. To do this, we should try to match the `xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
 
-![placesxml](https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279)
+<img src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279" width="50%"/>
+
+# DJB resume here
 
 Those unique IDs will allow us to match the article to the place name using another predicate. Let's change the `let` statement to include the new secondary predicate.
 
