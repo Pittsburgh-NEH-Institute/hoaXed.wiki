@@ -39,8 +39,17 @@ as a child of the `<lucene>` element in _collection.xconf_ tells eXist-db to con
 
 ## Faceted search
 
-Faceted search is slightly more complex, both conceptually and on the implementation level, than full-text search. Facets group indexed items by certain information
+Faceted search is slightly more complex, both conceptually and on the implementation level, than full-text search. Facets group indexed items by certain information that is pre-defined at indexing time. All facets can be written in other ways, meaning you can absolutely construct queries using fields and text search that yield the same output as a facet search. Facets are defined at index-time rather than query-time, though, so facets perform more efficiently. Facets also offer the drill-down features that can be helpful when you want to use search to narrow down results.
 
+To implement, we add a child `<facet>` element to the `<text>` element we defined in our full-text search section.
+
+```xml
+<text qname="tei:TEI">
+                <facet 
+                    dimension="publisher" 
+                    expression="descendant::tei:publicationStmt/tei:publisher"/>
+            </text>
+```
 
 # Notes
 
