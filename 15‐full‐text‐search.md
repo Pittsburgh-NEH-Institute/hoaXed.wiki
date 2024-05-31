@@ -8,6 +8,10 @@ Search functionality represents a major aspect of many editions which aggregate 
 
 Our search interface privileges the following features. By doing this, we make choices which foreclose other kinds of discovery; as you will see in the tutorial, some of the features we chose even complicate one another.
 
+<img width="1217" alt="screenshot of the Ghost Hoax application search interface, the page includes a full text search box, a list of article links, both to article reading views and XML views, and a publisher facet for filtering" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/3b3a47ba-b818-4d1e-aab9-1545724e7865">
+
+Above is a screenshot of the Ghost Hoax application’s search interface, on which the interface for the hoaXed application is based. Below we will discuss the features and the high-level approach to their implementation. Throughout this tutorial, we will make reference to the long-form, detailed documentation we wrote for the Ghost Hoax application, [Facets and Fields in eXist-db](https://github.com/Pittsburgh-NEH-Institute/pr-app/blob/main/pr-app-tutorials/facets-and-fields.md).
+
 ### Search features
 - full-text indexed search
 - publishers
@@ -23,7 +27,7 @@ The interface for the _hoaXed_ project supports a combination of searching by fu
 
 ## Full-text search
 
-Full-text searching is relatively straight-forward: the developer specifies which elements should be searchable and then creates a query form that eXist-db translates into a query that uses indexed lookups. As explained in the official eXist-db documentation at [Configuring Indexes](https://exist-db.org/exist/apps/doc/indexing#idxconf)and [Full Text Index](https://exist-db.org/exist/apps/doc/lucene), including a line like:
+Full-text searching is relatively straight-forward: the developer specifies which elements should be searchable and then creates a query form that eXist-db translates into a query that uses indexed lookups. As explained in the official eXist-db documentation at [Configuring Indexes](https://exist-db.org/exist/apps/doc/indexing#idxconf) and [Full Text Index](https://exist-db.org/exist/apps/doc/lucene), including a line like:
 
 ```xml
 <text qname="tei:TEI"/>
@@ -35,6 +39,7 @@ as a child of the `<lucene>` element in _collection.xconf_ tells eXist-db to con
 
 ## Faceted search
 
+Faceted search is slightly more complex, both conceptually and on the implementation level, than full-text search. Facets group indexed items by certain information
 
 
 # Notes
