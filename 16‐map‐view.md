@@ -124,43 +124,46 @@ The code so far returns an identical list of all articles that mention places fo
 
 <img src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279" width="50%"/>
 
-# DJB resume here
-
-Those unique IDs will allow us to match the article to the place name using another predicate. Let's change the `let` statement to include the new secondary predicate.
+The unique `@xml:id` values on `<place>` elements in the gazetteer will allow us to find matches between places in the gazetteer and references to places in the articles. Let's change the `let` statement to include a new secondary predicate.
 
 ```xquery
-let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName
-                                                   [substring-after(@ref, '#') eq $entry/@xml:id]]
+let $articles as element(tei:TEI)* :=  
+    $articles[descendant::tei:placeName[substring-after(@ref, '#') eq $entry/@xml:id]]
 ```
 
-Now instead of returning every article which contains a place name, this should only return the articles which contain the specified place name. Finally, we want to add the latitude and longitude to the model so we can use it to make a map later on. This information is stored in the index, so we can use a predicate and `ft:query()` to make it available to use. We want the predicate to be on the variable that contains the full path, so we return back to the place name `for` loop declaration to add it.
-
-`[ft:query(., (), map{'fields':('format-lat','format-long')})]`
-
-Above is the predicate for your reference for formatting. This is really just a predicate with a function, even though it looks more complicated! Below is the extended script. From here, we can move on to creating the view!
+Now instead of returning every article which contains a place name, this should only return the articles which contain the specified place name. Finally, we want to add the latitude and longitude to the model so we can use it to make a map later on. This information is stored in the eXist-db index, so we can use a predicate and `ft:query()` to retrieve it. We want the predicate to be on the variable that contains the full path, so we return back to the place name `for` loop declaration to add it. First, here is just the new predicate:
 
 ```xquery
-<m:geo-places>
-{
-  for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place[ft:query(., (), map{'fields':('format-lat','format-long')})]
-    let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
-    let $geo :=$entry/tei:location/tei:geo
-    let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName[substring-after(@ref, '#') eq $entry/@xml:id]]
-                                               
-    where exists($geo)
-    return
-     <m:place>
-        <m:name>{$place-name}</m:name>
-        <m:geo>
-            <m:lat>{ft:field($entry, 'format-lat')}</m:lat>
-            <m:long>{ft:field($entry, 'format-long')}</m:long>
-            <m:articles>{for $article in $articles
-                      return <m:article>{$article/@xml:id, $article/descendant::tei:titleStmt/tei:title ! string(.)}</m:article>}
-            </m:articles>
-        </m:geo>
+[ft:query(., (), map{'fields':('format-lat','format-long')})]
+```
+
+Predicates typically filter results; recall our earlier predicate that kept `<place>` elements from the gazetteer only if they had associated `<geo>` values. In this new predicate we aren’t actually doing any filtering: the first argument (the dot) says to operate on the current item (the predicate is applied to each item, one by one) and the empty parentheses say that we aren’t filtering for specific textual content and every match should succeed. The point of adding this predicate, then, is just to make the formatted latitude and longitude information available for later use. Because tracking and retrieving field information is computationally expensive, eXist-db makes fields available only if they have been requested with `ft:query()`, even if the `ft:query()` function is not doing anything that we would normally think of as querying.
+
+Below is the final XQuery to create the model, and from here, we can move on to creating the view:
+
+```xquery
+<m:geo-places>{
+  for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place
+    [ft:query(., (), map {'fields': ('format-lat', 'format-long')})]
+  let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
+  let $geo := $entry/tei:location/tei:geo
+  let $articles as element(tei:TEI)* := 
+    $articles[descendant::tei:placeName[substring-after(@ref, '#') eq $entry/@xml:id]]
+  where exists($geo)
+  return
+    <m:place>
+      <m:name>{$place-name}</m:name>
+      <m:geo>
+        <m:lat>{ft:field($entry, 'format-lat')}</m:lat>
+        <m:long>{ft:field($entry, 'format-long')}</m:long>
+        <m:articles>{
+          for $article in $articles
+          return
+            <m:article>{$article/@xml:id, $article/descendant::tei:titleStmt/tei:title ! string(.)}</m:article>
+        }</m:articles>
+      </m:geo>
     </m:place>
-}
-    </m:geo-places>
+}</m:geo-places>
 ```
 ## Create the view
 
