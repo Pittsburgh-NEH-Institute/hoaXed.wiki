@@ -1,6 +1,6 @@
 ## Data visualization and mapping
 
-This section discusses the implementation of a web-based JavaScript map that is created dynamically by using the data in the corpus. In Real Life this type of visualization might serve as a discovery tool for articles and to communicate the distribution of the corpus in London and the surrounding area. We used it in our Institute to demonstrate how integration with external APIs and libraries can be implemented in an eXist-db application.
+This section discusses the implementation of a web-based JavaScript map that is created dynamically from data in the corpus. In Real Life this type of visualization might serve as a discovery tool for articles and to communicate the geographic distribution of the corpus within and around London. We used it in our Institute to demonstrate how integration with external APIs and libraries can be implemented in an eXist-db application.
 
 ### Reasons to map
 
@@ -12,7 +12,7 @@ The map in this tutorial is very much a *minimum viable product*; it shows the g
 
 * We could have made the article identifiers (the ghost faces in the image below) clickable links that load reading views of the articles.
 * We could have a used a historical street map layer instead of the modern one in the visualization below.
-* We could have implemented strategy for preparing map data that was less dependent on manual effort. The underlying data in the current implementation comes from our hand-curated gazetteer, created by cross-referencing historical maps, geo-referenced maps, contemporary maps, and primary texts like gazetteers and street name lists. 
+* We could have implemented a strategy for preparing map data that was less dependent on manual effort. The underlying data in the current implementation comes from our hand-curated gazetteer, created by cross-referencing historical maps, geo-referenced maps, contemporary maps, and primary texts like gazetteers and street name lists. 
 * Our map leaves unexplained the ways in which some of our research is creative and inferential so that we can foreground the relationships among points in the grid, but in Real Life it would be important to document those details.
 
 All of this is to say: Be cautious about how you visualize (and document) your research data and outcomes, especially when that data includes geographic or spatial information!
