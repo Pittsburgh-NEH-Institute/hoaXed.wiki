@@ -20,7 +20,6 @@ Full-text searching enables content-based exploration, so a user is able to disc
 
 This search interface does not include the date-by-decades and month-year facets we created for the original Hoax application, as we wanted to keep the development process for this interface more limited and manageable. Date elements can be expressed in many ways in search. More than likely, you have used library search interfaces which provide several options for date ranges. In our case, we grouped by decade to show relative density and allow users to explore within a decade, when stories were likely to be related to one another. In another edition, more traditional ranges may be more appropriate to narrow search, rather than expand discovery.
 
-
 ## Search overview
 
 The interface for the _hoaXed_ project supports a combination of searching by full text (e.g., “find all articles that contain the word ‘police’”) and searching by property value (e.g., “find all articles published in _The Times_”). These types of searches can be combined. Searching by full-text or by property value is fast _regardless of the size of the collection_ because eXist-db builds quick-access lookup index files as part of the installation process. The developer controls the index files (that is, the types of searches to be supported) with configuration options in the eXist-db _collection.xconf_ index file.
@@ -39,7 +38,7 @@ as a child of the `<lucene>` element in _collection.xconf_ tells eXist-db to con
 
 ## Faceted search
 
-Faceted search is slightly more complex, both conceptually and on the implementation level, than full-text search. Facets group indexed items by certain information that is pre-defined at indexing time. All facets can be written in other ways, meaning you can absolutely construct queries using fields and text search that yield the same output as a facet search. Facets are defined at index-time rather than query-time, though, so facets perform more efficiently. Facets also offer the drill-down features that can be helpful when you want to use search to narrow down results.
+Faceted search is slightly more complex, both conceptually and on the implementation level, than full-text search. Facets group indexed items by certain information that is pre-defined at indexing time (when the application is installed or re-indexed). All facets can be written in other ways, meaning you can absolutely construct queries using fields and text search that yield the same output as a facet search. Facets are defined at index-time rather than query-time, though, so facets perform more efficiently. Facets also offer the drill-down features that can be helpful when you want to use search to narrow down results.
 
 To implement, we add a child `<facet>` element to the `<text>` element we defined in our full-text search section.
 
@@ -50,6 +49,70 @@ To implement, we add a child `<facet>` element to the `<text>` element we define
                     expression="descendant::tei:publicationStmt/tei:publisher"/>
             </text>
 ```
+
+Because we added this facet to the `<text>` element that finds the entire TEI root element, we will now be able to identify the documents by the publisher in the publication statement, and refer to them with the dimension `"publisher"`.
+
+To use this new identification, we can use the `ft:query` and `ft:facets` functions to refer to these pre-indexed references. In the code snippet below, we use the publisher facet to return all the publishers and the number of articles each published in this corpus.
+
+```xquery
+xquery version "3.1";
+declare namespace tei="http://www.tei-c.org/ns/1.0";
+let $hits as element(tei:TEI)+ := 
+    collection('/db/apps/hoaXed/data/hoax_xml')/tei:TEI[ft:query(.,())]
+let $facets := ft:facets($hits, "publisher")
+return 
+    <facet_test>{
+        let $facet-elements := 
+            map:for-each($facets, function($label, $count) {
+                <facet>
+                    <label>{$label}</label>
+                    <count>{$count}</count>
+            </facet>})
+        for $facet-element in $facet-elements
+        order by $facet-element/count descending,
+            $facet-element/label
+        return $facet-element
+    }</facet_test>
+```
+
+In order to retrieve facets, we need to first use the `ft:query` function. In this case, we do not provide a search term for full text query, but we could put something like 'ghost' in there and then only return a count of articles by publisher which contain that term. When building out the full-text search, we will include the user's provided search term here, rather than leaving it blank.
+
+## Implementation at the model level
+
+In this section, we'll work with [search.xql](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/15-full-text-search/modules/search.xql) in the modules subdirectory of branch 15-full-text-search. We recommend following along with the tutorial there, as we will define what each part does, but we will not reproduce every line of code here.
+
+In an effort to remain self-documenting, the search model offers a description of five behaviors, or possible outcomes from a search query.
+
+1. All facet possibilities are always shown, whether selected or not. Facets 
+   are multi-select, so show zero-valued labels because they can be added to 
+   the selection.
+2. Update after each change.
+3. Facet counts are x/y, where x is number of items selected by other facet 
+   and y is total number of items (invariant). Whether the facet value is
+   selected is indicated by maintaining the checkbox state.
+4. Normally returns articles that match combination of search term and publisher 
+   facets.
+5. There are three situations that yield no hits:
+    a) If search term is not found in *any* documents (not just for selected
+    facets), return informative message.
+    b) If search term is not found in selected documents (but appears in others),
+    return informative message.
+    c) If no search term and no results because selected publishers and dates do
+    do not intersect, return informative message.
+
+This is just the model, so what it returns will then be serialized by the view. In our implementation of MVC, the view is purely presentational while the model is purely informational. Here we might more effectively mean “return” than “show” as this level will not be shown to the user.
+
+
+## Implementation at the view level
+
+## Further reading
+
+For a more extensive description of the implementation of search in the original Ghost Hoax application, see https://github.com/Pittsburgh-NEH-Institute/pr-app/blob/main/pr-app-tutorials/facets-and-fields.md.
+
+We also recommend the eXist-db documentation on fields as a helpful reference guide: https://exist-db.org/exist/apps/doc/lucene.xml?field=all&id=D3.15.73#query-fields
+
+
+
 
 # Notes
 
