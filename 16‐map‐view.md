@@ -165,6 +165,9 @@ Below is the final XQuery to create the model, and from here, we can move on to 
     </m:place>
 }</m:geo-places>
 ```
+
+# RESUME HERE djb
+
 ## Create the view
 
 In the *views* subdirectory, we create a new file called *maps-to-html.xql* and add in our usual set up declarations.
@@ -183,13 +186,15 @@ declare namespace output = "http://www.w3.org/2010/xslt-xquery-serialization";
 declare option output:method "xml";
 declare option output:indent "no";
 
-declare variable $exist:root as xs:string := request:get-parameter("exist:root", "xmldb:exist:///db/apps");
-declare variable $exist:controller as xs:string := request:get-parameter("exist:controller", "/hoaXed");
+declare variable $exist:root as xs:string := 
+  request:get-parameter("exist:root", "xmldb:exist:///db/apps");
+declare variable $exist:controller as xs:string := 
+  request:get-parameter("exist:controller", "/hoaXed");
 
 declare variable $data as document-node() := request:get-data();
 ```
 
-With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial we want to work with, we need to add a few extra elements to our `<head>` element, we need a `<div>` with an ID value `map`, and we need a `<script>` element in our HTML which will contain all of the JS and our geodata. The geodata is going to be in JSON format. After we make the necessary additions to the head and CSS, we want to focus on that geodata. Almost everything else will be copied into the view module from the tutorial. Remember that you edit the `<head>` element in the *html-template.xql* file, rather than in the specific view module itself. You can see the example from this stage [in this file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/html-template.xql)
+With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial, in order to configure our page to interact with Mapbox resources we need to add a few elements to our `<head>` element, we need to create a `<div>` with an ID value `map` (which will hold the map created by the Mapbox JavaScript), and we need a `<script>` element in our HTML which will contain all of the JavaScript and our geodata, which must be in JSON format. Most of our effort will focus on creating the geodata because almost everything else is just boilerplate that can be copied from the tutorial and pasted into the view module. Remember that you edit the `<head>` element in the *html-template.xql* file, rather than in the specific view module itself. You can see the example from this stage [in this file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/html-template.xql)
 
 We recommend getting the map to load from the view using the sample data first, then try to render it with project data after that. It can be challenging to troubleshoot with your data if you aren’t sure why the map won’t render from the start. We’re going to “fast forward” the troubleshooting to get the sample data map to load, but we recommend going step-by-step through the Mapbox tutorial before you resume this part of the stage.
 
