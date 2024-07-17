@@ -36,7 +36,7 @@ To integrate a JavaScript library into an HTML page the amount of JavaScript kno
 
 ## Drafting the pipeline
 
-At this stage in the project we have a well established pipeline for processing data. To create a new feature the conforms to our general pipeline architecture we begin by writing an XQuery module in the *modules* directory that will create the model by extracting from the source documents only the information we want to use or display to the user. Next, we create a script in the *views* directory that takes the model as its input and creates an HTML section as its output. In some cases, this requires us to add information to our *resources* directory, such as CSS or images that are specific to our new page.
+At this stage in the project we have a well established pipeline for processing data. To create a new feature that conforms to our general pipeline architecture we begin by writing an XQuery module in the *modules* directory that will create the model by extracting from the source documents only the information we want to use or display to the user. Next, we create a script in the *views* directory that takes the model as its input and creates an HTML section as its output. In some cases, this requires us to add information to our *resources* directory, such as CSS or images that are specific to our new page.
 
 Creating the map in the example above above follows these pipeline steps. The model in this case is based on place names and geographic coordinates, which is relative simple, and most of our work will happen during the view phase. In our views so far we had to transform the model (in the model namespace) to HTML. In this case we need to transform the model to a combination of HTML and a new format, [GeoJSON](https://geojson.org/), that can interact with the Mapbox API. GeoJSON is a standardized way of encoding geographic information, and to transform our geographic details from our model namespace (which is XML) to GeoGSON we will use an XPath function called [`xml-to-json()`](https://www.w3.org/TR/xpath-functions-31/#func-xml-to-json).
 
@@ -120,7 +120,7 @@ Now that we have filtered for only the places that have a `<tei:geo>` element, t
 }</m:geo-places>
 ```
 
-The code so far returns an identical list of all articles that mention places for all places. What we want instead is for each place name to produce a list not of all articles that mention any places, but only of articles that mention the single, specific place we care about at the moment. To do this, we should try to match the `xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how this is encoded below.
+The code so far returns an identical list of all articles that mention places for all places. What we want instead is for each place name to produce a list not of all articles that mention any places, but only of articles that mention the single, specific place we care about at the moment. To do this, we should try to match the `@xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how the `@xml:id` values are encoded below.
 
 <img src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279" width="50%"/>
 
