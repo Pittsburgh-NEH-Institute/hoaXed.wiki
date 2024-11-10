@@ -120,7 +120,21 @@ Now that we have filtered for only the places that have a `<tei:geo>` element, t
 
 The code so far returns an identical list of all articles that mention places for all places. What we want instead is for each place name to produce a list not of all articles that mention any places, but only of articles that mention the single, specific place we care about at the moment. To do this, we should try to match the `@xml:id` of the gazetteer entry to the `@ref` attribute on the tag in the XML. You can see an example of how the `@xml:id` values are encoded below.
 
-<img src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/84f16828-1b9d-4e2a-ae98-2d190008b279" width="50%"/>
+```xml
+<place xml:id="cardross" type="neighborhood">
+  <placeName>Cardross</placeName>
+  <location>
+    <settlement>Dumbartonshire</settlement>
+    <geo>55.9628546 -4.6486472</geo>
+  </location>
+  <place xml:id="drumhead" type="haunted_house">
+    <placeName>Drumhead</placeName>
+    <location>
+      <geo>55.97713888888889 -4.664861111111112</geo>
+    </location>
+  </place>
+</place>
+```
 
 The unique `@xml:id` values on `<place>` elements in the gazetteer will allow us to find matches between places in the gazetteer and references to places in the articles. Let's change the `let` statement to include a new secondary predicate.
 
@@ -129,15 +143,17 @@ let $articles as element(tei:TEI)* :=
     $articles[descendant::tei:placeName[substring-after(@ref, '#') eq $entry/@xml:id]]
 ```
 
-Now instead of returning every article which contains a place name, this should only return the articles which contain the specified place name. Finally, we want to add the latitude and longitude to the model so we can use it to make a map later on. This information is stored in the eXist-db index, so we can use a predicate and `ft:query()` to retrieve it. We want the predicate to be on the variable that contains the full path, so we return back to the place name `for` loop declaration to add it. First, here is just the new predicate:
+Now instead of selecting every article that contains a place name, the new code should select only articles that contain the specified place name.
+
+Finally, we want to include the latitude and longitude in the model we create so we can use it to make a map later on. This information is stored in the eXist-db index, so we can use a predicate and `ft:query()` to retrieve it. We want the predicate to be on the variable that contains the full path, so we return to the `for` clause declaration to add it. First, here is just the new predicate:
 
 ```xquery
 [ft:query(., (), map{'fields':('format-lat','format-long')})]
 ```
 
-Predicates typically filter results; recall our earlier predicate that kept `<place>` elements from the gazetteer only if they had associated `<geo>` values. In this new predicate we aren’t actually doing any filtering: the first argument (the dot) says to operate on the current item (the predicate is applied to each item, one by one) and the empty parentheses say that we aren’t filtering for specific textual content and every match should succeed. The point of adding this predicate, then, is just to make the formatted latitude and longitude information available for later use. Because tracking and retrieving field information is computationally expensive, eXist-db makes fields available only if they have been requested with `ft:query()`, even if the `ft:query()` function is not doing anything that we would normally think of as querying.
+Predicates typically filter results; recall our earlier predicate that sselected `<place>` elements from the gazetteer only if they had associated `<geo>` values. In this new predicate we aren’t actually doing any filtering: the first argument (the dot) says to operate on the current item (the predicate is applied to each item, one by one) and the empty parentheses say that we aren’t filtering for specific textual content and every match should succeed. The point of adding this predicate, then, is just to make the formatted latitude and longitude information available for later use. Because tracking and retrieving field information is computationally expensive, eXist-db makes fields available only if they have been requested with `ft:query()`, even if the `ft:query()` function is not doing anything that we would normally think of as querying.
 
-Below is the final XQuery to create the model, and from here, we can move on to creating the view:
+Below is the final XQuery that creates the model, which can generate input to the code that creates the view:
 
 ```xquery
 <m:geo-places>{
@@ -163,8 +179,6 @@ Below is the final XQuery to create the model, and from here, we can move on to 
     </m:place>
 }</m:geo-places>
 ```
-
-# RESUME HERE djb
 
 ## Create the view
 
