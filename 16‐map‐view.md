@@ -403,18 +403,18 @@ If you have not followed along to build this, take a closer look at the [final v
 
 ## Review
 
-With any data visualization, we convey some information and obscure other information. In this map, we are obscuring the article publications and dates, but privileging their titles and their relationship to physical places as a tool for discovery and association. In the search view, we do the opposite: we obscure any information related to place and reveal information related to the title, publication, and dates.
+Any data visualization conveys some information clearly by obscuring other information. In this map we obscure the article date and publication information, while privileging article titles and the relationship to physical places as a tool for discovery and association. In the search view, we do the opposite: we obscure information related to place and reveal information related to the title, publication, and dates.
 
-This section covered a few new technical topics in a drive-by way. We learned enough information about them to be useful to this project, but we did not become experts on them. Put another way: we learned enough to evaluate the tools against our project goals, then we learned enough to implement those tools. If this project required longer term maintenance, part of our evaluation would include that longer term sustainability question as well.
+This section covered a few new technical topics in a drive-by way. We learned enough information about them to be useful to this project, but we did not become experts on them. Put another way: we learned enough to evaluate the tools against our project goals, and we then learned enough to implement those tools. If this project required long-term maintenance, part of our evaluation would include an assessment of the sustainability costs as well.
 
 Here is a short list of those drive-by topics: 
 
 - Javascript and JS libraries
 - external APIs
 - GeoJSON
-- maps and arrays
+- XQuery maps and arrays and the `xml-to-json()` function
 
-We considered a number of different options for creating a map that was interactive and could aid users in discovering spatialized connections among articles in the corpus. In the end, Mapbox won out because of its relatively small learning curve and low cost, while still maintaining its dynamic and interactive features. The lesson of this stage is not “how to use Mapbox in an eXist-db application,” but rather "how to approach tool selection and development” even when you’re less familiar with the technical skills required.
+We considered a number of different options for creating a map that was interactive and could aid users in discovering spatialized connections among articles in the corpus. In the end, Mapbox won out because of its relatively small learning curve and low cost, while still maintaining the dynamic and interactive features we needed. The lesson of this stage is not “how to use Mapbox in an eXist-db application,” but, rather, "how to approach tool selection and development” even when you may not be entirely familiar or comfortable with the technical skills required.
 
 
 
