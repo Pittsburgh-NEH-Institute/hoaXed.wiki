@@ -103,9 +103,7 @@ Now that we have filtered for only the places that have a `<tei:geo>` element, t
   for $entry in doc($path-to-data || '/aux_xml/places.xml')/descendant::tei:place 
     let $place-name as xs:string := $entry/tei:placeName => string-join('; ')
     let $geo :=$entry/tei:location/tei:geo
-
     let $articles as element(tei:TEI)* :=  $articles[descendant::tei:placeName]
-
     where exists($geo)
     return
       <m:place>
