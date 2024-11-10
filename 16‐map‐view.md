@@ -282,7 +282,10 @@ for (const feature of geojson.features) {
 
 </html:section>
 ```
-In order to get the edition data into JSON, we will store the data in maps and arrays and transform it to JSON using a function. XQuery maps are a data structure of key-value pairs. A value is the data you are storing, and the key is its name. Arrays are similar to sequences, but allow for more nested information. You should read the *XQuery for Humanists* section on maps and arrays to get a better sense of how to use them, starting on page 139. Here's an example from the authors of *XQuery for Humanists* on which we will be modeling our next steps.
+
+Note that the three values are all strings, and therefore enclosed in quotation marks. Note also that both XQuery `declare` statements and JavaScript lines must end in semicolons; the semicolons inside the quotation marks are part of the JavaScript code and the ones outside the quotation marks signal the ends of the XQuery `declare` statements.
+
+In order to get the edition data into JSON, we will store the data in XQuery-related data structures called *maps* and *arrays* and transform it to JSON using a function. An XQuery map is a data structure of `key: value` pairs, where a value is the data you are storing and the key is its name. Arrays are similar to sequences, but allow for nested information. This would be a good time to read the *XQuery for Humanists* section on maps and arrays (start on p. 139) to learn when, why, and how you might want to use them. The following XML representation of bibliographic information about *XQuery for Humanists* will serve as a template for our next steps:
 
 ```xquery
 let $doc :=
@@ -304,103 +307,81 @@ let $doc :=
  </map>
 return fn:xml-to-json($doc) 
 ```
-When we evaluate this simple example in eXide, our Text Output results look like this:
+
+Note that XML map and array information that is designed to be transformed to JSON with the `xml-to-json()` function must be in a specific namespace. When we evaluate this simple example in eXide, our Text Output (perhaps surprisingly, not JSON Output) result looks like the following:
 
 ```xquery
 {"workshops":[{"XQuery":[{"leader":"Cliff","institution":"Vanderbilt University"},{"leader":"Joe","institution":"Department of State"}]}]}
 ```
 
-Once we create the maps using the XML elements, the `xml-to-json()` function will be the simplest method for transforming our structured data into a flat JSON object. Below, you can find the variable we will eventually use to fill in all of the data, but for now it just creates a spot for every place in the data, but with the same sample data as before. 
+Once we create maps using the XML elements, the `xml-to-json()` function will be the simplest method for transforming our structured data into a flat JSON object. Below, you can find the variable we will eventually use to fill in all of the data, but for now it just creates a spot for every place in the data, but with the same sample data as before. In the XQuery below we specify the namespace for the XML that is to be transformed to JSON in a different way; because the prefix `fn:` is predefined as bound to the appropriate namespace, instead of specifying the namespace literally we can prepend the prefix to the elements. In Real Life we would use whichever of these methods we found easier to develop, test, and maintain:
 
 ```xquery
 declare variable $map as element(fn:map) := <fn:map>
-    <fn:string
-        key='type'>FeatureCollection</fn:string>
-    <fn:array
-        key='features'>
-        {
-            for $place in $data/descendant::m:geo-places/m:place
-            return
-                <fn:map>
-                    <fn:string
-                        key='type'>Feature</fn:string>
-                    <fn:map
-                        key='geometry'>
-                        <fn:string
-                            key='type'>Point</fn:string>
-                        <fn:array
-                            key='coordinates'>
-                            <fn:number>-122.414</fn:number>
-                            <fn:number>37.776</fn:number>             
-                        </fn:array>
-                    </fn:map>
-                    <fn:map
-                        key='properties'>
-                      <fn:string
-                            key='name'>San Francisco</fn:string>
-                      <fn:string
-                            key="appears">Appears in title</fn:string>
-                    </fn:map>
+    <fn:string key='type'>FeatureCollection</fn:string>
+    <fn:array key='features'>{
+        for $place in $data/descendant::m:geo-places/m:place
+        return
+            <fn:map>
+                <fn:string key='type'>Feature</fn:string>
+                <fn:map key='geometry'>
+                    <fn:string key='type'>Point</fn:string>
+                    <fn:array key='coordinates'>
+                        <fn:number>-122.414</fn:number>
+                        <fn:number>37.776</fn:number>             
+                    </fn:array>
                 </fn:map>
-        }
-    </fn:array>
+                <fn:map key='properties'>
+                  <fn:string key='name'>San Francisco</fn:string>
+                  <fn:string key="appears">Appears in title</fn:string>
+                </fn:map>
+            </fn:map>
+    }</fn:array>
 </fn:map>; 
 ```
-Play around with rendering the output of this variable in your browser to get a sense of how it looks. Next, we want to convert this variable to JSON.
+Play around with rendering the output of this variable in your browser to get a sense of how it looks. Next, we want to convert this variable to JSON. We begin with:
 
 `declare variable $geojson as xs:string := concat('const geojson = ', xml-to-json($map), ';') ;`
 
-This variable concatenates the Javascript variable declaration with the JSON, which has been converted using the function we referenced earlier. You can also print this output in the browser to take a look at it, but if we want to render the map, we have to replace our previous test data with the newly constructed data.
+This variable concatenates the Javascript variable declaration with the JSON, which has been converted using the function we referenced earlier. You can print this output in the browser to take a look at it, but if we want to render the map, we have to replace our previous test data with the newly constructed data:
 
 ```xquery
-<html:script>
-        {concat($js-front, $geojson, $js-back)}
-    </html:script>
+<html:script>{concat($js-front, $geojson, $js-back)}</html:script>
 ```
-When we save and check the output in the browser, you should see a map display with just one point on it. When you inspect the results in the browser (you can right click and inspect), you should see the same feature repeated over and over. Our next step will be to vary the data so we have many different features, instead of overlapping examples.
+When you save and check the output in the browser, you should see a map display with just one point on it. When you inspect the results in the browser (you can right click and inspect in the browser debugging view), you should see the same feature repeated over and over. Our next step will be to vary the data so we have many different features, instead of overlapping examples, as in:
 
 <img width="1307" alt="image" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/f58d3156-8d37-4333-8516-81741d8ecae2">
 
-To do this, we want to go back to the `for` loop we created to make each feature and add some `let` statements. This way, we can get information for each place and store it in its own feature map. We are adding the full variable declaration below, but it‘s important to remember to develop each step iteratively. When writing the code originally, each step required troubleshooting and testing. Adding and invoking every variable at once would have resulted in a much more complicated debugging process.
+To do this, we want to go back to the `for` instruction we created to make each feature and add some `let` statements. This way, we can get information for each place and store it in its own feature map. We are adding the full variable declaration below, but when we were developing this code added one step at a time so that we examine the output and correct any mistakes. Adding all of the variables at once would have resulted in a much more complicated debugging process:
 
 ```xquery
 declare variable $map as element(fn:map) := <fn:map>
-    <fn:string
-        key='type'>FeatureCollection</fn:string>
-    <fn:array
-        key='features'>
-        {
-            for $place in $data/descendant::m:geo-places/m:place
-            let $name as xs:string := $place/m:name ! string(.)
-            let $lat as xs:double := $place/descendant::m:lat ! number(.)
-            let $long as xs:double := $place/descendant::m:long ! number(.)
-            let $titles as xs:string* :=$place/descendant::m:article ! string(.)
-            let $print-titles as xs:string := string-join($titles, ', ')
-            return
-                <fn:map>
-                    <fn:string
-                        key='type'>Feature</fn:string>
-                    <fn:map
-                        key='geometry'>
-                        <fn:string
-                            key='type'>Point</fn:string>
-                        <fn:array
-                            key='coordinates'>
-                            <fn:number>{$long}</fn:number>
-                            <fn:number>{$lat}</fn:number>             
-                        </fn:array>
-                    </fn:map>
-                    <fn:map
-                        key='properties'>
-                      <fn:string
-                            key='name'>{$name}</fn:string>
-                      <fn:string
-                            key="appears">Appears in {$print-titles}</fn:string>
-                    </fn:map>
+    <fn:string key='type'>FeatureCollection</fn:string>
+    <fn:array key='features'> {
+        for $place in $data/descendant::m:geo-places/m:place
+        let $name as xs:string := $place/m:name ! string(.)
+        let $lat as xs:double := $place/descendant::m:lat ! number(.)
+        let $long as xs:double := $place/descendant::m:long ! number(.)
+        let $titles as xs:string* :=$place/descendant::m:article ! string(.)
+        let $print-titles as xs:string := string-join($titles, ', ')
+        return
+            <fn:map>
+                <fn:string key='type'>Feature</fn:string>
+                <fn:map key='geometry'>
+                    <fn:string key='type'>Point</fn:string>
+                    <fn:array key='coordinates'>
+                        <fn:number>{$long}</fn:number>
+                        <fn:number>{$lat}</fn:number>             
+                    </fn:array>
                 </fn:map>
-        }
-    </fn:array>
+                <fn:map key='properties'>
+                    <fn:string key='name'>{$name}</fn:string>
+                    <fn:string key="appears">Appears in {$print-titles}</fn:string>
+                </fn:map>
+            </fn:map>
+    }</fn:array>
 </fn:map>;
+xml-to-json($map)
 ```
 
 We can change the map view focus closer to where our points are clustering by updating the `$js-front` variable as below:
@@ -416,7 +397,7 @@ const map = new mapboxgl.Map({
 
 ";
 ```
-With this shift, you should be able to see a more centralized view of the places mentioned in the corpus, clustering around London and the surrounding areas when you reload the page. In this case, we just selected a center point that worked, but one could calculate the point if the map needed to be even more dynamic.
+With this shift, you should be able to see a more centralized view of the places mentioned in the corpus, clustering around London and the surrounding areas when you reload the page. In this case, we just selected a center point that worked, but one could calculate the point if the map needed to be more dynamic.
 
 If you have not followed along to build this, take a closer look at the [final view file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/maps-to-html.xql) for a full picture.
 
