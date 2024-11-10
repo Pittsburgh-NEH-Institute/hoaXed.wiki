@@ -182,7 +182,7 @@ Below is the final XQuery that creates the model, which can generate input to th
 
 ## Create the view
 
-In the *views* subdirectory, we create a new file called *maps-to-html.xql* and add in our usual set up declarations.
+In the *views* subdirectory, we create a new file called *maps-to-html.xql* and begin by copying our usual housekeeping declarations:
 
 ```xquery
 
@@ -206,11 +206,11 @@ declare variable $exist:controller as xs:string :=
 declare variable $data as document-node() := request:get-data();
 ```
 
-With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial, in order to configure our page to interact with Mapbox resources we need to add a few elements to our `<head>` element, we need to create a `<div>` with an ID value `map` (which will hold the map created by the Mapbox JavaScript), and we need a `<script>` element in our HTML which will contain all of the JavaScript and our geodata, which must be in JSON format. Most of our effort will focus on creating the geodata because almost everything else is just boilerplate that can be copied from the tutorial and pasted into the view module. Remember that you edit the `<head>` element in the *html-template.xql* file, rather than in the specific view module itself. You can see the example from this stage [in this file](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/html-template.xql)
+With that established, we can think about how we want to approach this problem. According to the Mapbox tutorial, in order to configure our page to interact with Mapbox resources we need to add a few elements to our `<head>` element, we need to create a `<div>` with an `@id` value of `"map"` (which will hold the map created by the Mapbox JavaScript), and we need a `<script>` element in our HTML that will contain all of the JavaScript and our geodata, which must be in JSON format. Most of our effort will focus on creating the geodata because almost everything else is just boilerplate that can be copied from the tutorial and pasted into the view module. Remember that you need to edit the `<head>` element in the *html-template.xql* file, rather than in the specific view module itself, because view modules do not have their own `<head>` elements. You can see the example from this stage in our [html-template.xql](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/16-map-view/views/html-template.xql) file.
 
-We recommend getting the map to load from the view using the sample data first, then try to render it with project data after that. It can be challenging to troubleshoot with your data if you aren’t sure why the map won’t render from the start. We’re going to “fast forward” the troubleshooting to get the sample data map to load, but we recommend going step-by-step through the Mapbox tutorial before you resume this part of the stage.
+We recommend getting the map to load from the view using the sample data first, and trying to render it with project data only once you’ve confirmed that it works with sample data. The reason is that if you use your real data immediately and the map fails to render, you won’t know whether the issue is with your data or with the code that processes it. If you start with sample data that you know is correct, you can be confident that any issues are in the processing code. We’re going to “fast forward” the troubleshooting to get the sample data map to load, but we recommend going step-by-step through the Mapbox tutorial before you resume this part of the stage.
 
-To make the implementation of this more manageable, we declare variables to contain the first part of the Javascript, the data we want to map, and the ending part of the Javascript. Then, inside the HTML section we will render to the user, we can concatenate those variables together to create a single script. Below is the full script we use to render the sample data in full.
+To make this implementation more manageable, we declare separate variables that contain 1) the first part of the Javascript, 2) the data we want to map, and 3) the ending part of the Javascript. Then, inside the HTML section that will render to the user, we can concatenate those variables to create a single script. Below is the full script we use to render the sample data:
 
 ```xquery
 
