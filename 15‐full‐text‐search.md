@@ -1,32 +1,30 @@
 ## Recap
 
-In the previous sections, you created a reading interface for the articles, first by adding links from the title page to our reading views, then by adding ancillary information to the model using fields and our base XML-annotated articles, then by transforming that model into an HTML view page and XML view page. In this section, we‘ll replace the titles list page entirely with a new discovery mechanism, full-text search.
+In the previous sections, you created a reading interface for the articles, first by adding links from the title page to your reading views, then by adding ancillary information to the model using fields and your base XML-annotated articles, and then by transforming that model into an HTML view page and XML view page. In this section, you‘ll replace the titles list page entirely with a new discovery mechanism, one that, among other things, implements full-text search.
 
 ## Goals
 
-Search functionality represents a major aspect of many editions which aggregate multiple sources. Textual discovery may be a primary goal of your edition, in which case you will want to think about which elements you plan to expose for discovery, sorting, and filtering relatively early in your process. If these elements are not available in your data, it is better to discover this early in the process, rather than working with a proxy for the feature you need when you reach the implementation phase.
-
-Our search interface privileges the following features. By doing this, we make choices which foreclose other kinds of discovery; as you will see in the tutorial, some of the features we chose even complicate one another.
+Search functionality represents a major aspect of many editions that aggregate sources. Textual discovery may be a primary goal of your edition, in which case you will want to think about which elements you plan to expose for discovery, sorting, and filtering relatively early in your process. Our search interface privileges the features described below, and deciding to support one set of search features may complicate or foreclose other kinds of discovery:
 
 <img width="1217" alt="screenshot of the Ghost Hoax application search interface, the page includes a full text search box, a list of article links, both to article reading views and XML views, and a publisher facet for filtering" src="https://github.com/Pittsburgh-NEH-Institute/hoaXed/assets/22054638/3b3a47ba-b818-4d1e-aab9-1545724e7865">
 
 Above is a screenshot of the Ghost Hoax application’s search interface, on which the interface for the hoaXed application is based. Below we will discuss the features and the high-level approach to their implementation. Throughout this tutorial, we will make reference to the long-form, detailed documentation we wrote for the Ghost Hoax application, [Facets and Fields in eXist-db](https://github.com/Pittsburgh-NEH-Institute/pr-app/blob/main/pr-app-tutorials/facets-and-fields.md).
 
 ### Search features
-- full-text indexed search
-- publishers
 
-Full-text searching enables content-based exploration, so a user is able to discover hoax stories associated with their own interests. For example, users who wish to see ghost hoaxes with police involvement can search terms like “police” or “law”. Full-text search with lucene will also enable highlighting for users who click into and read an article, surfacing their search terms for easier discovery. Publishers are the field we choose to sort by because they can indicate other information as well: proximity to the city, class appeal, frequency, and relative article density within the collection. Users can see upfront that the collection heavily favors *The Times*, and can select for (or exclude) the Times from their results if desired.
+The search parameters we implement are 1) full-text indexed search and 2) search by publisher.
 
-This search interface does not include the date-by-decades and month-year facets we created for the original Hoax application, as we wanted to keep the development process for this interface more limited and manageable. Date elements can be expressed in many ways in search. More than likely, you have used library search interfaces which provide several options for date ranges. In our case, we grouped by decade to show relative density and allow users to explore within a decade, when stories were likely to be related to one another. In another edition, more traditional ranges may be more appropriate to narrow search, rather than expand discovery.
+Full-text searching enables content-based exploration, which enables user to discover hoax stories associated with their own interests. For example, users who wish to see ghost hoaxes with police involvement can search terms like “police” or “law”. Full-text search with Lucene (the full-text search engine embedded in eXist-db) will also enable highlighting for users who click into and read an article, foregrounding the search terms for easier discovery in context. Information about publishers can be used for other purposes because each publisher implies details about proximity to the city, class appeal, frequency, and relative article density within the collection. Users can see easily, for example, that the collection heavily favors *The Times*, and can select for (or exclude) that publication from their results if desired.
+
+This search interface does not include the date-by-decades and month-year facets we created for the original [Hoax](https://hoax.obdurodon.org) application because we wanted to keep the development process for this interface more limited and manageable. Date elements can be expressed in many ways in search, and you have probably used library search interfaces that provide options for dealing with date ranges. In that application we grouped publications by decade to show relative density and allow users to explore within a decade, when stories were likely to be related to one another. In other editions, developed for other purposes, more traditional ranges may be more appropriate to narrow search, rather than expand discovery.
 
 ## Search overview
 
-The interface for the _hoaXed_ project supports a combination of searching by full text (e.g., “find all articles that contain the word ‘police’”) and searching by property value (e.g., “find all articles published in _The Times_”). These types of searches can be combined. Searching by full-text or by property value is fast _regardless of the size of the collection_ because eXist-db builds quick-access lookup index files as part of the installation process. The developer controls the index files (that is, the types of searches to be supported) with configuration options in the eXist-db _collection.xconf_ index file.
+The interface for the _hoaXed_ project supports a combination of searching by full text (e.g., “find all articles that contain the word “police”) and searching by property value (e.g., “find all articles published in _The Times_”). These types of searches can be combined. Searching by full-text or by property value is fast _regardless of the size of the collection_ because eXist-db builds quick-access lookup index files as part of the installation process. The developer controls the index files (that is, the types of searches to be supported) with configuration options in the eXist-db _collection.xconf_ index file.
 
 ## Full-text search
 
-Full-text searching is relatively straight-forward: the developer specifies which elements should be searchable and then creates a query form that eXist-db translates into a query that uses indexed lookups. As explained in the official eXist-db documentation at [Configuring Indexes](https://exist-db.org/exist/apps/doc/indexing#idxconf) and [Full Text Index](https://exist-db.org/exist/apps/doc/lucene), including a line like:
+Full-text searching is relatively straight-forward: the developer specifies which elements (parts of the document) should be searchable and then creates a query form that eXist-db translates into a query that uses indexed lookups. As explained in the official eXist-db documentation at [Configuring Indexes](https://exist-db.org/exist/apps/doc/indexing#idxconf) and [Full Text Index](https://exist-db.org/exist/apps/doc/lucene), including a line like:
 
 ```xml
 <text qname="tei:TEI"/>
@@ -44,15 +42,15 @@ To implement, we add a child `<facet>` element to the `<text>` element we define
 
 ```xml
 <text qname="tei:TEI">
-                <facet 
-                    dimension="publisher" 
-                    expression="descendant::tei:publicationStmt/tei:publisher"/>
-            </text>
+  <facet 
+    dimension="publisher" 
+    expression="descendant::tei:publicationStmt/tei:publisher"/>
+</text>
 ```
 
-Because we added this facet to the `<text>` element that finds the entire TEI root element, we will now be able to identify the documents by the publisher in the publication statement, and refer to them with the dimension `"publisher"`.
+Because we added this facet to the configuration-file `<text>` element that matches the entire TEI root element, we will now be able to identify the documents by the publisher in the publication statement, and refer to them with the dimension `"publisher"`.
 
-To use this new identification, we can use the `ft:query` and `ft:facets` functions to refer to these pre-indexed references. In the code snippet below, we use the publisher facet to return all the publishers and the number of articles each published in this corpus.
+To use this new identification for searching we can use the `ft:query()` and `ft:facets()` functions to refer to these pre-indexed references. In the code snippet below, we use the publisher facet to return all the publishers and the number of articles each published in this corpus.
 
 ```xquery
 xquery version "3.1";
@@ -75,30 +73,68 @@ return
     }</facet_test>
 ```
 
-In order to retrieve facets, we need to first use the `ft:query` function. In this case, we do not provide a search term for full text query, but we could put something like 'ghost' in there and then only return a count of articles by publisher which contain that term. When building out the full-text search, we will include the user's provided search term here, rather than leaving it blank.
+The results look like:
+
+```xml
+<facet_test>
+    <facet>
+        <label>Times, The</label>
+        <count>8</count>
+    </facet>
+    <facet>
+        <label>Penny Satirist, The</label>
+        <count>4</count>
+    </facet>
+    <facet>
+        <label>Leader, The</label>
+        <count>3</count>
+    </facet>
+    <!-- more <facet> elements -->
+</facet_test>
+```
+
+In order to retrieve facets, we need to first use the `ft:query()` function:
+
+```xquery
+let $hits as element(tei:TEI)+ := 
+  collection('/db/apps/hoaXed/data/hoax_xml')/tei:TEI[ft:query(.,())]
+```
+
+This XQuery expression first selects the root `<TEI>` elements of all articles in our corpus. The `ft:query()` function in the predicate says to filter the results and keep those articles (the first argument, the dot, refers to the current context) that contain the string specified in the second argument. Since the second argument is an empty sequence, this selects all articles. It might seems as if filtering to select all results has no effect because it does no filtering, but what it has is a *side-effect*: it primes eXist-db to use the `ft:facets()` function on the new `$hits` variable, so that:
+
+```xquery
+let $facets := ft:facets($hits, "publisher")
+```
+
+organizes the selected files by publisher information. Although in this case we do not provide a search term for full text query, and therefore do no filtering, we could supply a string like “police” as the second argument to `ft:query()`, which would select only articles by publisher which contain that term. When building out the full-text search, we will include the user's provided search term here, rather than leaving it empty.
 
 ## Implementation at the model level
 
 In this section, we'll work with [search.xql](https://github.com/Pittsburgh-NEH-Institute/hoaXed/blob/15-full-text-search/modules/search.xql) in the modules subdirectory of branch 15-full-text-search. We recommend following along with the tutorial there, as we will define what each part does, but we will not reproduce every line of code here.
 
-In an effort to remain self-documenting, the search model offers a description of five behaviors, or possible outcomes from a search query.
+In an effort to remain self-documenting, the search model offers a description of five behaviors (there are also view behaviors; see below), or possible outcomes from a search query:
 
 1. All facet possibilities are always shown, whether selected or not. Facets 
    are multi-select, so show zero-valued labels because they can be added to 
-   the selection.
+   the selection. (This is not the default behavior for eXist-db facets, which
+   means that we implement it ourselves. By default eXist-db does not return 
+   anything at all for facet values (e.g., publishers) that don’t appear in 
+   the items selected from corpus.
 2. Update after each change.
-3. Facet counts are x/y, where x is number of items selected by other facet 
-   and y is total number of items (invariant). Whether the facet value is
-   selected is indicated by maintaining the checkbox state.
+3. Facet counts are formatted as two digits, x/y, where x is number of items 
+   selected by search term for that publisher and y is total number of items for 
+   that publisher (invariant). 
+3. Whether the facet value is selected is indicated by maintaining the checkbox 
+   state when you change the full-text value and rerun the search.
 4. Normally returns articles that match combination of search term and publisher 
    facets.
 5. There are three situations that yield no hits:
     a) If search term is not found in *any* documents (not just for selected
     facets), return informative message.
-    b) If search term is not found in selected documents (but appears in others),
+    b) If search term is not found in selected documents, but appears in others,
     return informative message.
-    c) If no search term and no results because selected publishers and dates do
-    do not intersect, return informative message.
+    c) **RESUME HERE 2024-12-29** If no search term and no results because selected publishers and search
+    term do not intersect, return informative message.
 
 This is just the model, so what it returns will then be serialized by the view. In our implementation of MVC, the view is purely presentational while the model is purely informational. Here we might more effectively mean “return” than “show” as this level will not be shown to the user.
 
