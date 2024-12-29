@@ -1,5 +1,4 @@
-[wip]
-## Our final stage!
+## The final stage!
 
 If you’re reading this, congratulations on getting (or skipping) to the end of our tutorial set. Data visualizations were the last topic we wanted to cover, not because they are an optional or unimportant aspect of a research edition, but because the technical skills they require are largely dependent on project-specific research data. For this reason, we are focusing on two kinds of data visualization skills: 1) third-party tools like Mapbox and 2) do-it-yourself SVG (scalable vector graphics) visualizations like the one we will make in this tutorial. Both approaches require some learning in order to evaluate whether the tool and its implementation is a good fit for your project. These tasks don’t include much new XQuery or other code, so in this section we focus on how we approach the goals, rather than on details of the code itself.
 
@@ -11,7 +10,17 @@ When we first began drafting visualizations for this project, we approached the 
 
 Our research questions for this visualization were:  Is there a relationship (beyond mere coincidence) between an article’s length and its relationship to physical space? Are short, reported articles more or less likely to make significant use of specific place references than the longform pieces of the later decades?
 
-We can answer these questions without visualizing the data. For example, we could report average length and average place count, identify maximum and minimum values, read any outliers, and draw conclusions. But this approach sidelines the outliers, forecloses any discovery or closer reading by the user, and summarizes in places where detail might be useful. We want the edition to open up discovery, so our visualization should include a way to link back to articles themselves. If you’re running the application on the stage 17 branch, you can take a look at our final visualization and click the links that point to reading views of the articles. This feature is also present on our web hosted edition: https://hoax.obdurodon.org/visualize
+We can answer these questions without visualizing the data. For example, we could report average length and average place count, identify maximum and minimum values, read any outliers, and draw conclusions. But this approach sidelines the outliers, forecloses any discovery or closer reading by the user, and summarizes in places where detail might be useful. We want the edition to open up discovery, so our visualization should include a way to link back to articles themselves. If you’re running the application on the stage 17 branch, you can take a look at our final visualization and click the links that point to reading views of the articles. This feature is also present on our web hosted edition: https://hoax.obdurodon.org/visualize, reproduced below:
+
+![Screenshot 2024-12-29 at 11 57 00 AM](https://github.com/user-attachments/assets/9f37a519-e374-4c6e-9912-ff593638dd43)
+
+We discuss how to read the visualization, and the reasons behind specific design decisions, at https://hoax.obdurodon.org/visualize, but key features include:
+
+* The red dots represent word count (note the red labeling on the left-side Y axis) and the blue dots represent place count (note the blue labeling on the right-side Y axis). 
+* We let the data determine the scaling: the maximum word and place counts are both at the maximum Y height. 
+* For most articles the blue dot is above the red one; where that is reversed, it shows a relatively large place count with respect to word count, and the length of the connecting bar between the two dots makes it easier to see the relative proportions. 
+* The background color changes by decade, which makes it easier to see that the decade with the largest representation is the thirties, followed by the naughts, followed by the fifties. 
+* We don’t see much of a trend in terms of the count of place references over time, but word count trends downward except for an 1852 outlier, which reveals, when read, that it is a relatively literary (rather than journalistic) text.
 
 ## Drafting the pipeline
 
@@ -60,5 +69,3 @@ The `$pos` variable provides the offset within the sequence of articles after so
 ### Iterate; or make one change at a time
 
 If you take one thing away from this tutorial, it is to make one change, test it, troubleshoot, and then move on. When we introduce two new variables at once, it makes everything more complex. In the example above, we started by ignoring the X position and drawing all the rectangles on top of one another so that we could verify that we were extracting the data values correctly. Once we could see that result, we calculated the X position and spread out the rectangles along the X axis. We did both of those things before going back and sorting the articles by date.
-
-## Revising and adding to the visualization
