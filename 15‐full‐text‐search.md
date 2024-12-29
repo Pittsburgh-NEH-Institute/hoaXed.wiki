@@ -102,48 +102,19 @@ In an effort to remain self-documenting, the search model offers a description o
 
 This is just the model, so what it returns will then be serialized by the view. In our implementation of MVC, the view is purely presentational while the model is purely informational. Here we might more effectively mean “return” than “show” as this level will not be shown to the user.
 
-
 ## Implementation at the view level
+
+The model output has three children: all content, filtered content, and selected facets. “All content” might be a slightly confusing name, because it really refers to all content which matches the search term. If no input is provided for a search term, all articles are returned. Filtered content refers to articles and counts that result from a facet selection, so this represents some portion of all content. Selected facets is used in a script to maintain facet selections, so users remember what they selected to get their results and can continue to fine tune after their initial search.
+
+These three elements hold all the content presented on the page. As with other view modules, we are using typeswitch to transform this content to HTML. Unlike others, however, there are HTML elements which are not directly related to model content. For example, we need to render a search bar for the user to type into before we get a search term. The typeswitch works from an empty element `<m:search-term/>` to render a search bar, an informative tooltip, and a submit search button. After the view has been rendered the first time, the user can input their search term and the term is passed back to the model, and returned with the search results again: `<m:search-term>police</m:search-term>`. This is the first instance of user-provided input we have used in the application, and it makes full use of the MVC architecture to create dynamic results. The search term "police" matches 12 articles from seven different publishers. The function defined to handle publishers creates the list of all publishers, adding attribute classes which CSS uses to grey out unavailable publishers. It also maintains any checked boxes if a user has filtered further by publisher. The article functions work much the same as in our former article list, formatting titles, dates, and publisher names and creating links to reading and XML views. Finally, an error function handles invalid search terms, passing the error message into the view along with a message.
+
+Development of this view module took place iteratively, building as it does in this tutorial on code written for the article list view. Excluded from this tutorial are decade facets which allow for improved sorting, as well as justification for many of the search design features. Our conclusion after building search from scratch (rather than implementing some kind of prefab search feature or only allowing simple full text search) is that each decision has consequences for the other decisions we made: the research required was extensive, and not necessarily applicable to another project. With that familiar refrain, we also offer resources below which you may find useful.
 
 ## Further reading
 
 For a more extensive description of the implementation of search in the original Ghost Hoax application, see https://github.com/Pittsburgh-NEH-Institute/pr-app/blob/main/pr-app-tutorials/facets-and-fields.md.
 
 We also recommend the eXist-db documentation on fields as a helpful reference guide: https://exist-db.org/exist/apps/doc/lucene.xml?field=all&id=D3.15.73#query-fields
-
-
-
-
-# Notes
-
-Review behaviors/goals in the documentation
-
-Link to facets and fields tutorial: https://github.com/Pittsburgh-NEH-Institute/pr-app/blob/main/pr-app-tutorials/facets-and-fields.md
-
-Four part query mechanism in search.xql:
-
-Q: What information can the user provide? What parameters do we accept?
-A: The user can provide the following params via the search interface 
-> Term: full-text search term, they can provide more than one search term using Lucene syntax
-> Publisher: facet, more than one publisher allowed
-> Decades: facet, constructed, more than one decade allowed
-> Month-years: facet, constructed, more than one month-year allowed
-
-Q: how do we prevent search terms that Lucene cannot process?
-A: `hoax:sanitize-search-term() function returns an error when a search term includes patterns Lucene cannot handle.
-
-Q: How do we keep the publishers and dates that have zero hits in the interface? I don't want my users to lose access to the articles that don't include their query terms (because that's useful info too!)
-A: Start by running the query with no terms, to return all possible values (see $all-values variable)
-
-Q: What should the interface return when there's an invalid search term provided?
-A: use if then else statements similar to the controller here! Run the query without the term, but include the hit options.
-
-Q: How do we provide the numbers that show potential results that are excluded by the current search terms, but might be relevant to the researcher?
-A: see publisher options and date options sections
-
-Q: How do we keep the user's "state" in their browser after they submit their query?
-A: We don't keep it! It is reconstructed for them when we return the results, but not by default. Instead, we have to build this into the model and view.
-
 
 
 
